@@ -284,7 +284,7 @@ async function collectSource(p: Provider, opts: CollectOptions, { all, idx }: Co
         // наверху ленты не должна останавливать сбор
         const old = !p.snapshot && j.postedAt != null && j.postedAt < minTime;
         // отсеянная раньше, но проходящая предфильтр сейчас (его расширили) — не «известная», собираем заново
-        const refiltered = (!idx.byId.has(id) || !!idx.byId.get(id)?.data.prefilter_reason) && seen.isPrefiltered(id) && !j.skip && prefilter(j.title, j.tags).ok;
+        const refiltered = (!idx.byId.has(id) || !!idx.byId.get(id)?.data.prefilter_reason) && seen.isPrefiltered(id) && !j.skip && prefilter(j.title, j.tags, j.company).ok;
         const missingStub = !idx.byId.has(id) && seen.isPrefiltered(id);
         const known = !refiltered && !missingStub && (idx.byId.has(id) || seen.has(id));
         if (p.snapshot && known) {
@@ -309,7 +309,7 @@ async function collectSource(p: Provider, opts: CollectOptions, { all, idx }: Co
         try {
           const geo = geoscreen({ location: j.preview?.location });
           const skip = j.skip ?? (geo.hire_from_ar === 'no' ? geo.hire_from_ar_evidence : null);
-          const f = skip ? { ok: false, reason: skip } : prefilter(j.title, j.tags);
+          const f = skip ? { ok: false, reason: skip } : prefilter(j.title, j.tags, j.company);
           if (!f.ok) {
             stats.prefiltered++;
             seen.add(id, true);
@@ -331,6 +331,9 @@ async function collectSource(p: Provider, opts: CollectOptions, { all, idx }: Co
           if (builtGeo.hire_from_ar === 'no') {
             Object.assign(data, builtGeo);
             data.prefilter_reason = builtGeo.hire_from_ar_evidence;
+          } else {
+            const postF = prefilter(data.title, data.tags, data.company, built.body);
+            if (!postF.ok) data.prefilter_reason = postF.reason;
           }
           if (!data.source_url) throw new Error('no source_url');
           const urls = [data.source_url, data.real_url].filter(Boolean) as string[];

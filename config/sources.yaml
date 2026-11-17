@@ -76,7 +76,7 @@ feeds:
 #   greenhouse: boards.greenhouse.io/<slug> · lever: jobs.lever.co/<slug> · ashby: jobs.ashbyhq.com/<slug>
 # Подбор: удалёнка, продуктовые стартапы, стек JS/TS/AI. Крупные корпорации — сознательно не включены.
 ats:
-  greenhouse: [vercel, gitlab, grafanalabs, contentful, storyblok, netlify, airtable, wikimedia]
+  greenhouse: [vercel, gitlab, grafanalabs, contentful, storyblok, netlify, airtable, wikimedia, flex, humansignal, givedirectly]
   ashby:
     linear: Linear
     supabase: Supabase
@@ -98,8 +98,22 @@ ats:
     sanity: Sanity
     zed: Zed Industries
     warp: Warp
+    duck-duck-go: DuckDuckGo
+    checkly: Checkly
+    colonist: Colonist
+    skydropx: Skydropx
+    toku: Toku
+    oscilar: Oscilar
+    nango: Nango
+    livekit: LiveKit
+    playson: Playson
+    runway-ml: Runway
   lever:
     toptal: Toptal
+    oowlish: Oowlish
+    distru: Distru
+    gohighlevel: HighLevel
+    zartis: Zartis
 
 # Himalayas: поисковые запросы (по 20 вакансий на страницу, свежие первыми).
 himalayas:
@@ -173,12 +187,9 @@ geekjob:
 freshness_days:
   default: 7
   # большие площадки, много откликов — важна скорость
-  remoteok: 3
   himalayas: 3
   jobicy: 3
-  remotive: 4        # данные с задержкой ~24 ч
   weworkremotely: 5
-  workingnomads: 5
   vuejobs: 7
   nodesk: 7
   getonbrd: 7
@@ -194,4 +205,8 @@ freshness_days:
   hn: 30             # тред раз в месяц, компании пишут в первые дни; окно сбора ещё ограничено COLLECT_MAX_AGE_DAYS
   ats: null
   yc: null
-  landingjobs: null
+  # отключены в scripts/providers/index.ts (см. config/sources.md):
+  # remoteok: 3
+  # remotive: 4
+  # workingnomads: 5
+  # landingjobs: null

@@ -225,6 +225,93 @@ exclude_title:
   - prácticas
   - becario
   - plc$
+  - автоматизация производства
+  # явные региональные и допусковые ограничения в заголовке
+  - us only
+  - usa only
+  - u.s. only
+  - uk only
+  - eu only
+  - canada only
+  - us citizen
+  - security clearance
+  - ts/sci
+  - public trust
+# Очевидный ru_corporate: российские госбанки, частные банки РФ и госкорпорации (preferences.md).
+exclude_company:
+  - сбер
+  - sber
+  - втб$
+  - vtb$
+  - газпром
+  - gazprom
+  - т-банк
+  - t-bank
+  - тинькофф
+  - tinkoff
+  - альфа-банк
+  - альфа банк
+  - альфа-деньги
+  - совкомбанк
+  - мкб$
+  - московский кредитный банк
+  - промсвязьбанк
+  - псб$
+  - россельхозбанк
+  - рсхб
+  - росбанк
+  - почта банк
+  - уралсиб
+  - ак барс банк
+  - дом.рф
+  - вэб.рф
+  - банк россии
+  - цб рф
+  - нспк
+  - росгосстрах
+  - согаз
+  - ростелеком
+  - росатом
+  - гринатом
+  - ростех
+  - ржд$
+  - гнивц
+  - гознак
+  - транснефть
+  - роснано
+  - почта россии
+  - аэрофлот
+  - рт мис
+# Фразы в тексте описания, однозначно исключающие удалёнку из Аргентины (РФ-онли и US-онли).
+exclude_text:
+  - только на территории рф
+  - только с территории рф
+  - находиться на территории рф
+  - проживание на территории рф
+  - проживать на территории рф
+  - удаленно по рф
+  - удалённо по рф
+  - удаленная работа по рф
+  - удалённая работа по рф
+  - удаленно в пределах рф
+  - удалённо в пределах рф
+  - без возможности работы из-за рубежа
+  - работа из-за рубежа не предусмотрена
+  - не рассматриваем кандидатов за пределами рф
+  - только для налоговых резидентов рф
+  - us residents only
+  - u.s. residents only
+  - united states residents only
+  - must reside in the united states
+  - must reside in the us$
+  - must reside in the u.s.
+  - must be located in the united states
+  - must be located in the us$
+  - must be based in the united states
+  - must be based in the us$
+  - only applicants residing in the us
+  - active secret clearance
+  - active top secret
 # Отсеять, если в заголовке нет ни одного ключа из списка справа.
 # junior — только чисто джунские; «Junior/Middle», «junior to mid» остаются.
 # manager/director/head of — только чисто управленческие; «Head of Frontend», «Lead Engineer / Manager»,
@@ -301,8 +388,33 @@ exclude_location_exact:
   - United States only
   - Remote (US only)
   - Remote - US only
+  - United States (Remote)
+  - Remote (United States)
+  - Remote, United States
+  - Remote (US)
+  - REMOTE (US)
+  - Remote - US
+  - US - Remote
+  - Remote US
+  - Remote USA
+  - US Remote
+  - USA Remote
+  - Any State
+  - San Francisco, CA, US / Remote (US)
   - Canada only
+  - Canada (Remote)
+  - Remote, Canada
+  - Remote (Canada)
+  - Remote, Canada; Remote, United States
+  - United States (Remote); Canada (Remote)
+  - North America Only
+  - US & Canada Only
+  - US/Canada Only
   - UK only
+  - United Kingdom (Remote)
+  - Remote, United Kingdom
+  - Remote (UK)
+  - Remote - UK
   - EU only
   - Europe only
   - Remote (Europe only)

@@ -14,16 +14,16 @@
 | ats | Greenhouse / Lever / Ashby — сайты найма компаний (сбор; распознавание ссылок для отклика шире — workable, workday…) | api (JSON, по компании) | первоисточник: прямой `real_url`, закрытые вакансии → `possibly_closed` | ✅ |
 | getonbrd | Get on Board — https://www.getonbrd.com | api (JSON) | ЛатАм; удалёнка + офис/гибрид в Аргентине | ✅ |
 | hn | Hacker News «Who is hiring» — через https://hn.algolia.com/api | api (JSON) | посты самих компаний, много стартапов | ✅ |
-| remoteok | Remote OK — https://remoteok.com | api (JSON) | удалёнка | ✅ |
+| remoteok | Remote OK — https://remoteok.com | api (JSON) | удалёнка; отключён по статистике (дубли, 100% `overall < 40`) | ⏸ отключён |
 | himalayas | Himalayas — https://himalayas.app | api (JSON, поиск) | удалёнка, ограничения по стране/часовому поясу | ✅ |
 | weworkremotely | We Work Remotely — https://weworkremotely.com | rss | удалёнка, платные размещения | ✅ |
 | jobicy | Jobicy — https://jobicy.com | api (JSON) | удалёнка | ✅ |
-| remotive | Remotive — https://remotive.com | api (JSON) | удалёнка; данные с задержкой ~24 ч, одна категория | ✅ |
+| remotive | Remotive — https://remotive.com | api (JSON) | удалёнка; отключён по статистике (задержка ~24 ч, 1 категория, дубли) | ⏸ отключён |
 | habr | Хабр Карьера — https://career.habr.com | rss + страница вакансии | русскоязычные компании, «можно удалённо» | ✅ |
 | vuejobs | VueJobs — https://vuejobs.com | rss + страница вакансии | Vue/Nuxt, ~900 активных | ✅ |
 | nodesk | NoDesk — https://nodesk.co | rss | удалёнка, только ~10 последних — собирать часто | ✅ |
-| workingnomads | Working Nomads — https://www.workingnomads.com | api (JSON) | удалёнка, только последние ~30–50 | ✅ |
-| landingjobs | Landing.jobs — https://landing.jobs | api (JSON, snapshot) | Европа; берутся только удалённые | ✅ |
+| workingnomads | Working Nomads — https://www.workingnomads.com | api (JSON) | удалёнка; отключён по статистике (0 отскоренных, HTTP 429, реклама вместо ссылок) | ⏸ отключён |
+| landingjobs | Landing.jobs — https://landing.jobs | api (JSON, snapshot) | Европа; отключён по статистике (0 сохранённых вакансий за 9 прогонов) | ⏸ отключён |
 | yc | Y Combinator Jobs — https://www.ycombinator.com/jobs | html (JSON в `data-page`, snapshot) | стартапы YC, удалёнка | ✅ |
 | bumeran | Bumeran — https://www.bumeran.com.ar | api (JSON, POST, `x-site-id: BMAR`) | Аргентина: офис/гибрид/удалёнка, IT-рубрика | ✅ |
 | zonajobs | ZonaJobs — https://www.zonajobs.com.ar | api (JSON, та же платформа, `x-site-id: ZJAR`) | Аргентина, свой пул вакансий (не копия Bumeran) | ✅ |
@@ -32,7 +32,10 @@
 | hh | HeadHunter СНГ — hh.kz, hh.uz, rabota.by, hh.kg, hh.az | html (JSON в `HH-Lux-InitialState`) + страница вакансии | Казахстан, Узбекистан, Беларусь, Кыргызстан, Азербайджан, Грузия; только «удалённо» | ✅ |
 | getmatch | getmatch — https://getmatch.ru | api (JSON) | русскоязычные IT-компании, с зарплатами; только удалённые | ✅ |
 | geekjob | GeekJob — https://geekjob.ru | api (JSON) + страница вакансии | русскоязычные IT-компании; только удалённые | ✅ |
-| indeed, jooble, talent, empleosit | — | — | Аргентина: 403/капча или нет машиночитаемых данных | ✗ |
+| hirehi | HireHi — https://hirehi.ru | api + JobPosting | 99.5% перелив с hh/сайтов/TG; ссылки на оригинал и контакты закрыты за логином и платной подпиской (лимит 30/мес) | ✗ не подключаем |
+| naukri | Naukri — https://www.naukri.com | — | внутренний рынок Индии (офисы в Индии, резидентство PAN, вилки в INR) | ✗ не подключаем |
+| facebook | Facebook Groups / Jobs | — | раздел Jobs закрыт; в группах — линейный персонал или мелкий бытовой фриланс, жёсткий антибот | ✗ не подключаем |
+| indeed, jooble, talent, empleosit | — | — | вторичные агрегаторы: 403/капча Cloudflare или нет машиночитаемых данных | ✗ |
 | euremotejobs, dailyremote, remoterocketship, wellfound, startup.jobs, 4dayweek, getmanfred, devby | — | — | Cloudflare/403 или лента без вакансий | ✗ |
 | hh (api) | api.hh.ru | api | анонимный доступ закрыт (403) — поэтому `hh` разбирает HTML страницы поиска | ✗ |
 | turing, toptal (платформа), lemon.io, arc.dev | — | — | вакансии только после регистрации/входа (Toptal как работодатель — в `ats`) | ✗ |
@@ -40,6 +43,27 @@
 | linkedin | LinkedIn | html (браузер Orca) | — | после стабилизации |
 
 Собрать все: `npm run collect`; один: `npm run collect -- <id>`; проверить без записи: `--dry-run`.
+
+## Наблюдения по источникам и причины отключения / отказа
+
+Раздел фиксирует практические выводы по качеству источников (на основе `npm run insights` и проверки площадок), чтобы не подключать заново шумовые или дублирующие сайты.
+
+### Отключены после проверки на реальных прогонах (`⏸ отключён`)
+
+Код провайдеров сохранён в `scripts/providers/`, домены оставлены в `BOARDS` (`scripts/lib/target.ts`) и `config/apply-priority.yaml`, но из активного реестра `scripts/providers/index.ts` они убраны:
+
+1. **`landingjobs` (Landing.jobs):** за 9 прогонов (54 активные вакансии в снимке) дал **0 сохранённых вакансий** — почти все вакансии либо требуют офис/гибрид в Португалии/ЕС, либо не проходят по стеку.
+2. **`remoteok` (Remote OK):** даёт сильную задержку и перелив старых/US-only вакансий; за 9 прогонов — всего 4 отскоренные вакансии, **100% с `overall < 40`** (средний `overall: 26`).
+3. **`workingnomads` (Working Nomads):** очень короткая лента (~30–50 вакансий на все категории), 0 отскоренных релевантных вакансий, агрессивно отдаёт `HTTP 429` при сборе, а ссылки отклика ведут через редирект/рекламу.
+4. **`remotive` (Remotive):** искусственная задержка публикации ~24 ч, жёсткое ограничение API (1 категория, не чаще раза в 6 ч), за всё время дал 1 отскоренную вакансию (`overall: 35`); весь поток дублируется в `himalayas`, `jobicy` и `ats`.
+
+### Почему отклонены другие площадки (`✗ не подключаем`)
+
+- **`hirehi.ru` (HireHi):** проверен API (`/api/search/jobs`) и карточки вакансий (`application/ld+json`). Из ~17 100 вакансий в базе собственных (`hirehi`) — всего **74 шт.** (~0.4%), остальное — агрегация с `hh.ru` (~3900), сайтов компаний (~11 100), Telegram (~1385) и LinkedIn (~240). При этом на самом сайте ссылки на первоисточник и прямые контакты рекрутеров **скрыты за авторизацией и пейволлом** (бесплатно до 30 контактов в месяц, далее PRO-тариф). Без логина карточка не даёт ни одного `apply_channel` или `real_url`, вынуждая агента искать каждую вакансию вручную через веб-поиск, хотя мы уже забираем те же источники напрямую.
+- **`naukri.com` (Naukri):** локальный джоб-борд Индии (и частично стран Персидского залива). Вакансии рассчитаны на резидентов Индии (требуется местный налоговый статус и работа из офисов в Бангалоре/Хайдарабаде/Пуне) с зарплатами в рупиях (INR).
+- **`indeed.com` / `ar.indeed.com` (Indeed) и `jooble`:** вторичные мета-агрегаторы за Cloudflare Turnstile (`HTTP 403`). В Аргентине индексируют те же `bumeran`, `zonajobs` и `computrabajo`, а в США — те же `ats` (Greenhouse/Lever/Workday), причём американский Indeed блокирует аккаунты и отклики без US IP/телефона.
+- **Facebook (группы / Jobs):** раздел Facebook Jobs закрыт; в региональных и экспатских группах (Аргентина, Кипр, Таиланд) IT-вакансии уровня Senior/Lead не публикуются (только линейный персонал или мелкий бытовой фриланс), а запросы на автоматизацию/ботов от малого бизнеса в разы полнее представлены в публичных Telegram-каналах.
+- **Американские агрегаторы с высокой долей `USA only` (`himalayas`, `jobicy`, `weworkremotely`, `vuejobs`):** оставлены включёнными, но для них ужесточён предфильтр в `config/prefilter.yaml` (`exclude_location_exact`, `exclude_title`, `exclude_text`), чтобы отсекать `US/CA/UK/EU only` на этапе загрузки без траты токенов LLM на скоринг.
 
 ## Особенности
 

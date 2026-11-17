@@ -13,6 +13,10 @@ interface PrefilterConfig {
   strong_title?: string[];
   /** исключение с оговоркой: ключ отсеивает, если в заголовке нет ни одного из «спасающих» ключей */
   exclude_title_unless?: Record<string, string[]>;
+  /** компании, которые отсеиваются безусловно (например, очевидный ru_corporate: госбанки и госкорпорации РФ) */
+  exclude_company?: string[];
+  /** фразы в тексте описания, которые безусловно отсеивают вакансию («только на территории РФ», «US residents only») */
+  exclude_text?: string[];
 }
 
 /**
@@ -29,7 +33,7 @@ function toRe(w: string): RegExp {
     : new RegExp(`${esc}${end}`, 'iu');
 }
 
-export type Prefilter = (title: string, tags: string[]) => { ok: boolean; reason: string };
+export type Prefilter = (title: string, tags: string[], company?: string | null, text?: string | null) => { ok: boolean; reason: string };
 
 export function loadPrefilter(): Prefilter {
   const pf = YAML.parse(fs.readFileSync(path.join(CONFIG_DIR, 'prefilter.yaml'), 'utf8')) as PrefilterConfig;
@@ -39,9 +43,15 @@ export function loadPrefilter(): Prefilter {
   const unless = Object.entries(pf.exclude_title_unless ?? {}).map(
     ([w, rescue]) => [w, toRe(w), (rescue ?? []).map((r) => [r, toRe(r)] as const)] as const,
   );
+  const excludeCompany = (pf.exclude_company ?? []).map((w) => [w, toRe(w)] as const);
+  const excludeText = (pf.exclude_text ?? []).map((w) => [w, toRe(w)] as const);
   const include = (pf.include_title ?? []).map((w) => [w, toRe(w)] as const);
   const includeTags = new Set((pf.include_tags ?? []).map((t) => t.toLowerCase()));
-  return (title, tags) => {
+  return (title, tags, company, text) => {
+    if (company) {
+      const ec = excludeCompany.find(([, re]) => re.test(company));
+      if (ec) return { ok: false, reason: `company~"${ec[0]}"` };
+    }
     const ex = exclude.find(([, re]) => re.test(title));
     if (ex) return { ok: false, reason: `title~"${ex[0]}"` };
     for (const [w, re, rescue] of unless) {
@@ -53,7 +63,15 @@ export function loadPrefilter(): Prefilter {
     if (soft) {
       const st = strong.find(([, re]) => re.test(title));
       if (!st) return { ok: false, reason: `title~"${soft[0]}"` };
+      if (text) {
+        const et = excludeText.find(([, re]) => re.test(text));
+        if (et) return { ok: false, reason: `text~"${et[0]}"` };
+      }
       return { ok: true, reason: `title~"${st[0]}" (сильнее «${soft[0]}»)` };
+    }
+    if (text) {
+      const et = excludeText.find(([, re]) => re.test(text));
+      if (et) return { ok: false, reason: `text~"${et[0]}"` };
     }
     const inc = include.find(([, re]) => re.test(title));
     if (inc) return { ok: true, reason: `title~"${inc[0]}"` };

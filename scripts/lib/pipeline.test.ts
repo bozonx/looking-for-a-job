@@ -92,7 +92,10 @@ test('предфильтр: жёсткое исключение, мягкое и
   const config = path.join(root, 'config/prefilter.yaml');
   const original = fs.readFileSync(config, 'utf8');
   try {
-    fs.writeFileSync(config, 'include_title: [frontend]\ninclude_tags: [vue]\nexclude_title: [intern$]\nexclude_title_soft: [php]\nstrong_title: [vue]\nexclude_title_unless:\n  backend: [frontend]\n');
+    fs.writeFileSync(
+      config,
+      'include_title: [frontend]\ninclude_tags: [vue]\nexclude_title: [intern$]\nexclude_title_soft: [php]\nstrong_title: [vue]\nexclude_company: [сбер]\nexclude_text: [только на территории рф]\nexclude_title_unless:\n  backend: [frontend]\n',
+    );
     const { loadPrefilter } = await import('./prefilter.ts');
     const pf = loadPrefilter();
     assert.equal(pf('Frontend Intern', ['vue']).ok, false);
@@ -102,6 +105,9 @@ test('предфильтр: жёсткое исключение, мягкое и
     assert.equal(pf('Backend Developer', ['vue']).ok, false);
     assert.equal(pf('Backend Frontend Developer', []).ok, true);
     assert.equal(pf('Developer', ['Vue']).ok, true);
+    assert.equal(pf('Frontend Developer', ['vue'], 'ПАО Сбербанк').ok, false);
+    assert.equal(pf('Frontend Developer', ['vue'], 'Acme', 'Работа возможна только на территории РФ').ok, false);
+    assert.equal(pf('PHP Vue Developer', [], 'Acme', 'Работа только на территории РФ').ok, false);
   } finally { fs.writeFileSync(config, original); }
 });
 
