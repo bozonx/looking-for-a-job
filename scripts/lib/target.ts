@@ -60,6 +60,8 @@ export const BOARDS: Record<string, string> = {
   'career.habr.com': 'habr',
   'vuejobs.com': 'vuejobs',
   'nodesk.co': 'nodesk',
+  't.me': 'telegram',
+  'telegram.me': 'telegram',
 };
 
 function host(url: string): string {

@@ -11,6 +11,7 @@ import { BOARDS, applyMethodFromUrl, loadPriority, targetFromUrl } from './targe
 import { sourceConfig } from './job.ts';
 import { CONFIG_DIR } from './env.ts';
 import { feedProvider, parseSalaryText } from '../providers/feed.ts';
+import { normalizeChannel, parseTelegramPage } from '../providers/telegram.ts';
 
 const ids = Object.keys(providers);
 
@@ -70,4 +71,62 @@ test('Хабр: город и зарплата из заголовка разд�
     ['Fullstack', 'Ульяновск', null, null],
     ['Node.js-разработчик', null, null, null],
   ]);
+});
+
+test('Telegram: разбор постов каналов, service_message, теги, зарплата и ссылки', async () => {
+  assert.equal(normalizeChannel('https://t.me/WebWorkerr/'), 'WebWorkerr');
+  assert.equal(normalizeChannel('@hr_itwork'), 'hr_itwork');
+
+  const html = `
+    <link rel="prev" href="/s/test_ch?before=100">
+    <div class="tgme_widget_message_wrap"><div class="tgme_widget_message service_message" data-post="test_ch/100">
+      <div class="tgme_widget_message_text">pinned message</div>
+    </div></div>
+    <div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="test_ch/101">
+      <div class="tgme_widget_message_text">
+        <a href="?q=%23frontend">#frontend</a> <a href="?q=%23vue">#vue</a><br/>
+        Acme Corp | Senior Vue Developer<br/>
+        от 3 000 $ · Удалённо<br/>
+        Отклик: <a href="https://jobs.lever.co/acme/123">Форма</a> или <a href="https://t.me/hr_acme">@hr_acme</a>
+      </div>
+      <time datetime="2026-11-17T10:00:00+00:00"></time>
+    </div></div>
+    <div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="test_ch/102">
+      <div class="tgme_widget_message_text">
+        <i class="emoji"><b>📑</b></i> Вакансия Frontend Developer (React)<br/>
+        Удалённо<br/>
+        <i class="emoji"><b>💎</b></i> BetaTech ищет разработчика.<br/>
+        <a href="https://t.me/betatech_hr">@betatech_hr</a>
+      </div>
+      <time datetime="2026-11-17T11:00:00+00:00"></time>
+    </div></div>
+    <div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="test_ch/103">
+      <div class="tgme_widget_message_text">
+        Курс по Python #реклама erid: 12345
+      </div>
+      <time datetime="2026-11-17T12:00:00+00:00"></time>
+    </div></div>
+  `;
+
+  const { jobs, prevUrl } = parseTelegramPage(html, 'test_ch');
+  assert.equal(prevUrl, '/s/test_ch?before=100');
+  assert.equal(jobs.length, 3);
+
+  assert.equal(jobs[0]!.extId, 'test_ch_101');
+  assert.equal(jobs[0]!.company, 'Acme Corp');
+  assert.equal(jobs[0]!.title, 'Senior Vue Developer');
+  assert.deepEqual(jobs[0]!.tags, ['frontend', 'vue']);
+  const b0 = await jobs[0]!.build();
+  assert.equal(b0.data.real_url, 'https://jobs.lever.co/acme/123');
+  assert.deepEqual(b0.data.salary, { min: 3000, max: null, currency: 'USD', period: 'month' });
+  assert.equal(b0.data.location, 'от 3 000 $ · Удалённо');
+
+  assert.equal(jobs[1]!.extId, 'test_ch_102');
+  assert.equal(jobs[1]!.company, 'BetaTech');
+  assert.equal(jobs[1]!.title, 'Frontend Developer (React)');
+  const b1 = await jobs[1]!.build();
+  assert.equal(b1.data.real_url, null);
+  assert.equal(b1.data.source_url, 'https://t.me/test_ch/102');
+
+  assert.equal(jobs[2]!.skip, 'реклама / промо / резюме');
 });

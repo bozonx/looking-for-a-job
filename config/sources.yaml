@@ -178,6 +178,17 @@ getmatch:
 geekjob:
   remote_only: true
 
+# Telegram-каналы: публичный веб-предпросмотр (https://t.me/s/<channel>, без ключа и логина).
+telegram:
+  channels:
+    - frontend_jobs_vakansii
+    - program_job
+    - backend_frontend_jobs
+    - sml_prodject
+    - WebWorkerr
+    - hr_itwork
+    - workayte
+
 # Свежесть, дней с публикации. Действует в двух местах:
 # - сбор: окно сбора не глубже min(COLLECT_MAX_AGE_DAYS, freshness_days) — более старые вакансии не загружаются вовсе;
 # - скоринг: собранные ранее, но уже постаревшие, в очередь (npm run pending) не попадают; файлы остаются,
@@ -201,6 +212,7 @@ freshness_days:
   hh: 7
   getmatch: 7
   geekjob: 7
+  telegram: 7
   # редкие публикации
   hn: 30             # тред раз в месяц, компании пишут в первые дни; окно сбора ещё ограничено COLLECT_MAX_AGE_DAYS
   ats: null
