@@ -12,8 +12,9 @@ import { yc } from './more-boards.ts';
 import { bumeran, computrabajo, zonajobs } from './argentina.ts';
 import { geekjob, getmatch, hh } from './cis.ts';
 import { feedProviders } from './feed.ts';
+import { strider } from './strider.ts';
 import { telegram } from './telegram.ts';
 
 // Отключены по статистике (см. config/sources.md §«Наблюдения по источникам»):
 // remoteok, remotive, workingnomads, landingjobs (провайдеры сохранены в своих файлах).
-export const providers: Record<string, Provider> = { ats, getonbrd, hn, himalayas, jobicy, yc, bumeran, zonajobs, computrabajo, hh, getmatch, geekjob, telegram, ...feedProviders() };
+export const providers: Record<string, Provider> = { ats, getonbrd, hn, himalayas, jobicy, yc, bumeran, zonajobs, computrabajo, hh, getmatch, geekjob, telegram, strider, ...feedProviders() };

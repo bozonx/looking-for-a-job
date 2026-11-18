@@ -219,6 +219,7 @@ freshness_days:
   # редкие публикации
   hn: 30             # тред раз в месяц, компании пишут в первые дни; окно сбора ещё ограничено COLLECT_MAX_AGE_DAYS
   ats: null
+  strider: null
   yc: null
   # отключены в scripts/providers/index.ts (см. config/sources.md):
   # remoteok: 3

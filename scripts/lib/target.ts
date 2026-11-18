@@ -60,6 +60,7 @@ export const BOARDS: Record<string, string> = {
   'computrabajo.com': 'computrabajo',
   'career.habr.com': 'habr',
   'vuejobs.com': 'vuejobs',
+  'onstrider.com': 'strider',
   'nodesk.co': 'nodesk',
   't.me': 'telegram',
   'telegram.me': 'telegram',
