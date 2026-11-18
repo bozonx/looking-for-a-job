@@ -10,7 +10,7 @@ import type { VacancyFile } from './vacancy.ts';
 export const GENERATED_DIR = path.join(DATA_DIR, 'generated');
 export type Mode = 'all' | 'selected' | 'scored' | 'retry';
 
-const AGGREGATORS = new Set(['remoteok', 'himalayas', 'weworkremotely', 'remotive', 'jobicy', 'nodesk', 'workingnomads', 'vuejobs', 'hn']);
+const AGGREGATORS = new Set(['remoteok', 'himalayas', 'weworkremotely', 'remotive', 'jobicy', 'nodesk', 'workingnomads', 'vuejobs', 'hn', 'telegram']);
 
 export const overall = (d: Record<string, any>): number | null => d.scores?.overall ?? null;
 

@@ -25,6 +25,9 @@ export interface Channel {
 /** Площадки, где откликаются на самой площадке (нужен аккаунт). Остальные агрегаторы — только витрина. */
 export const PLATFORM_APPLY = new Set(['hh', 'habr', 'djinni', 'getonbrd', 'getmatch', 'geekjob', 'wellfound', 'bumeran', 'zonajobs', 'computrabajo', 'landingjobs', 'yc']);
 
+/** Служебные пути t.me и боты публикации/поддержки каналов — не контакты рекрутеров. */
+const TG_NOISE_HANDLES = /^(joinchat|share|s|c|addstickers|iv|proxy|socks|addlist|boost|vakansii_it_bot|vacansy_resume_bot|rabota_jobs_chnls|sendme_ads|freeit_job)$/i;
+
 /** Канал по ссылке. Агрегатор-витрина (remoteok, vuejobs…) — null: туда не откликаются. */
 export function channelFromUrl(url: string | null | undefined, by?: Channel['by']): Channel | null {
   if (!url) return null;
@@ -40,8 +43,11 @@ export function channelFromUrl(url: string | null | undefined, by?: Channel['by'
     }
   }
   if (/^tg:|^https?:\/\/(www\.)?(t\.me|telegram\.me)\//i.test(u)) {
+    // Ссылка на пост в канале (t.me/<channel>/<msgId>), веб-предпросмотр (/s/) или инвайт (+hash) — не личный контакт.
+    if (/(?:t\.me|telegram\.me)\/(?:s\/|\+|[A-Za-z0-9_]+\/\d+(?:[/?#]|$))/i.test(u)) return null;
+    if (/[?&]start=footer/i.test(u)) return null;
     const h = /(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{4,})/i.exec(u)?.[1] ?? /domain=([A-Za-z0-9_]+)/.exec(u)?.[1];
-    return h && !/^(joinchat|share|s|c|addstickers)$/i.test(h) ? { type: 'telegram', value: `@${h}`, by } : null;
+    return h && !TG_NOISE_HANDLES.test(h) ? { type: 'telegram', value: `@${h}`, by } : null;
   }
   if (/^https?:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(u)) return { type: 'whatsapp', value: u, by };
   if (/^https?:\/\/([a-z]+\.)?(facebook\.com|fb\.com|fb\.me|m\.me)\//i.test(u)) return { type: 'facebook', value: u, by };
@@ -56,10 +62,10 @@ const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const EMAIL_RE_FULL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 /** слова, означающие «шлите сюда отклик» */
 const APPLY_CTX =
-  /\b(apply|applications?|resume|résumé|cv|send|submit|email (us|me)|e-mail (us|me)|reach out|write (to )?(us|me)|contact|interested|candidates?|portfolio|dm|message)\b|присыла|пришлит|отправ|резюме|пишите|напишите|откли|связ|писать|cv|enví|envia|postul|curr[ií]cul/i;
+  /\b(apply|applications?|resume|résumé|cv|send|submit|email (us|me)|e-mail (us|me)|reach out|write (to )?(us|me)|contacts?|interested|candidates?|portfolio|dm|pm|message)\b|присыла|пришлит|отправ|резюме|пишите|напишите|откли|связ|писать|контакт|обраща|(?<![\p{L}\p{N}])лс(?![\p{L}\p{N}])|личк|cv|enví|envia|postul|curr[ií]cul/iu;
 /** контекст служебного адреса — не для отклика */
 const NOISE_CTX =
-  /accommodat|disabilit|reasonable adjust|adjustments?|fraud|scam|phish|impersonat|suspicious|claiming to be|outreach|verify|(sent|come) from|ending in|domains?\b|privacy|gdpr|data protection|benefits|unsubscribe|equal (employment )?opportunit|\beeo\b|accessib|technical support|do business|agenc(y|ies)|third[- ]party|vendors?\b|partnerships?|ethics|validity|further information|questions?\b|vragen|fragen|preguntas|dúvidas|вопрос/i;
+  /accommodat|disabilit|reasonable adjust|adjustments?|fraud|scam|phish|impersonat|suspicious|claiming to be|outreach|verify|(sent|come) from|ending in|domains?\b|privacy|gdpr|data protection|benefits|unsubscribe|equal (employment )?opportunit|\beeo\b|accessib|technical support|do business|agenc(y|ies)|third[- ]party|vendors?\b|partnerships?|ethics|validity|further information|questions?\b|vragen|fragen|preguntas|dúvidas|вопрос[а-яё]*(?![а-яё]|\s*(?:и\s+|или\s+|,\s*|\/\s*)?(?:резюме|отклик|cv|ваканси|трудоустройств|анкет|портфолио))|поддержк|мошенник|бесплатно постим|разместить ваканси|размещайте в/iu;
 const NOISE_LOCAL = /^(no-?reply|donotreply|privacy|security|legal|accommodations?|benefits|accessib|dpo|gdpr|abuse|press|media|billing|support|sales|x+|name|your?|first\.?last)@/i;
 /** ближний контекст для «это про отклик», дальний — для «это служебный адрес» */
 const near = (t: string, i: number, n: number) => ctx(t, i, n, 140, 60);
@@ -77,9 +83,11 @@ function ctx(text: string, i: number, len: number, before = 140, after = 60) {
 }
 
 /** Каналы из текста вакансии (markdown/plain). */
-export function extractChannels(text: string): Channel[] {
+export function extractChannels(rawText: string): Channel[] {
   const out: Channel[] = [];
-  if (!text) return out;
+  if (!rawText) return out;
+  // Служебная шапка карточки (Source: [Telegram @channel] / - **Канал:** @channel) — не часть описания.
+  const text = rawText.replace(/^Source: .*$/gm, '').replace(/^- \*\*Канал:\*\* .*$/gm, '');
   // ссылки: mailto, t.me, wa.me, facebook/m.me — mailto берём всегда (кроме шумного контекста), соцсети — только в контексте отклика
   for (const m of text.matchAll(/(mailto:[^\s)\]>"']+|(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|wa\.me|api\.whatsapp\.com|m\.me|(?:[a-z]+\.)?facebook\.com|fb\.com)\/[^\s)\]>"']+)/gi)) {
     const raw = m[0].replace(/[.,;:!?]+$/, '');
@@ -103,9 +111,12 @@ export function extractChannels(text: string): Channel[] {
     const note = subjectNote(text, m.index!, m[0].length);
     out.push({ type: 'email', value: addr, by: 'text', ...(note ? { note } : {}) });
   }
-  // Telegram: «Telegram: @handle», «тг @handle», «пишите в телеграм @handle»
-  for (const m of text.matchAll(/(telegram|телеграм\w*|телеграмм\w*|\btg\b|\bтг\b)[^@\n]{0,40}@([A-Za-z][A-Za-z0-9_]{3,31})\b/gi)) {
-    out.push({ type: 'telegram', value: `@${m[2]}`, by: 'text' });
+  // Telegram: «Telegram: @handle», «тг @handle», «пишите в телеграм @handle», «Контакт: @handle», «Отклик: @handle», «в ЛС @handle»
+  for (const m of text.matchAll(/(telegram|телеграм[а-яё]*|\btg\b|(?<![\p{L}\p{N}])(?:тг|лс)(?![\p{L}\p{N}])|контакт[а-яё]*|отклик[а-яё]*|личк[а-яё]*|\bpm\b|\bdm\b|резюме|пишите|напишите|обраща[а-яё]*)[^@\n]{0,40}@([A-Za-z](?:[A-Za-z0-9_]|\\_){3,40})\b/giu)) {
+    const h = m[2]!.replace(/\\/g, '');
+    if (TG_NOISE_HANDLES.test(h)) continue;
+    if (NOISE_CTX.test(clean(far(text, m.index!, m[0].length)))) continue;
+    out.push({ type: 'telegram', value: `@${h}`, by: 'text' });
   }
   // WhatsApp по номеру: «WhatsApp: +54 9 11 …»
   for (const m of text.matchAll(/whats\s?app[^+\d\n]{0,20}(\+?\d[\d\s()-]{7,18}\d)/gi)) {
@@ -172,11 +183,13 @@ export function channelHref(c: Channel): string | null {
  */
 export function baseChannels(d: Record<string, any>, body: string): Channel[] {
   const apply = /^Source: .*· Apply: (\S+)/m.exec(body)?.[1];
-  return mergeChannels(d.apply_channels, [
+  const srcChannel = /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]+)\/\d+/i.exec(String(d.source_url ?? ''))?.[1]?.toLowerCase();
+  const merged = mergeChannels(d.apply_channels, [
     channelFromUrl(d.real_url, 'collect'),
     channelFromUrl(apply, 'collect'),
     channelFromUrl(d.source_url, 'collect'),
     ...((d.duplicates ?? []) as { url: string }[]).map((x) => channelFromUrl(x.url, 'collect')),
     ...extractChannels(body),
   ]);
+  return srcChannel ? merged.filter((c) => !(c.type === 'telegram' && c.value.toLowerCase() === `@${srcChannel}`)) : merged;
 }

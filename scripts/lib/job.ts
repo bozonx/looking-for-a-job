@@ -59,8 +59,9 @@ export const stripTags = (html: string | null | undefined): string => decodeEnti
 /** Тип занятости площадки → значение схемы (part-time и неизвестное → unknown). */
 export function normEmployment(s: string | string[] | null | undefined): string {
   const t = (Array.isArray(s) ? s.join(' ') : (s ?? '')).toLowerCase().replace(/[_\s]+/g, '-');
-  if (/contract|freelance|temporary|temp\b/.test(t)) return 'contract';
-  if (/full-?time|fulltime|permanent/.test(t)) return 'full-time';
+  if (/(?:^|[^\p{L}])(b2b|ип|самозанят)(?![\p{L}])/u.test(t)) return 'b2b';
+  if (/contract|freelance|temporary|temp\b|проектн|фриланс|гпх|контракт|подряд/u.test(t)) return 'contract';
+  if (/full-?time|fulltime|permanent|полн[а-яё]*-занятост|полн[а-яё]*-день|штат/u.test(t)) return 'full-time';
   return 'unknown';
 }
 

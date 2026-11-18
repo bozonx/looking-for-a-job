@@ -37,10 +37,10 @@ const statuses = new Set((val('--status') ?? 'none,selected,needs_attention').sp
 const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--status');
 const today = new Date().toISOString().slice(0, 10);
 
-/** Что проверять: прямую ссылку, иначе страницу источника (кроме HN). */
+/** Что проверять: прямую ссылку, иначе страницу источника (кроме HN и постов в Telegram-каналах). */
 function targetUrl(d: Record<string, any>): string | null {
   if (d.real_url) return d.real_url;
-  if (d.source_url && !/news\.ycombinator\.com/.test(d.source_url)) return d.source_url;
+  if (d.source_url && !/(?:news\.ycombinator\.com|(?:^|\/\/)(?:www\.)?(?:t\.me|telegram\.me)\/)/i.test(d.source_url)) return d.source_url;
   return null;
 }
 

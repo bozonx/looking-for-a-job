@@ -180,14 +180,53 @@ function hash(s: string): number {
   return h;
 }
 
-const CURRENCY: Record<string, string> = { '₽': 'RUB', '$': 'USD', '€': 'EUR', '₸': 'KZT', '₴': 'UAH', '£': 'GBP' };
+const CURRENCY: Record<string, string> = { '₽': 'RUB', 'руб': 'RUB', 'руб.': 'RUB', 'р.': 'RUB', '$': 'USD', 'usdt': 'USD', '€': 'EUR', '₸': 'KZT', '₴': 'UAH', '£': 'GBP' };
 
-/** «от 100 000 до 150 000 ₽» / «до 250 000 ₽» / «от 3 000 $» → месячная вилка; не разобралось — null. */
+/** «от 100 000 до 150 000 ₽» / «до 250 000 ₽» / «от 3 000 $» / «300 000–420 000 ₽ на руки» / «$3000 - $5000» → месячная вилка; не разобралось — null. */
 export function parseSalaryText(text: string): { min: number | null; max: number | null; currency: string; period: 'month' } | null {
-  const num = (s?: string) => (s ? Number(s.replace(/[\s\u00a0]/g, '')) || null : null);
-  const m = text.match(/^(?:от\s+([\d\s\u00a0]+?))?\s*(?:до\s+([\d\s\u00a0]+?))?\s*([₽$€₸₴£]|[A-Z]{3})\s*$/u);
-  if (!m || (!m[1] && !m[2])) return null;
-  return { min: num(m[1]), max: num(m[2]), currency: CURRENCY[m[3]!] ?? m[3]!, period: 'month' };
+  const num = (s?: string) => {
+    if (!s) return null;
+    const k = /[kк]$/i.test(s.trim()) ? 1000 : 1;
+    const v = Number(s.replace(/[kк\s\u00a0]/gi, '').replace(',', '.'));
+    return Number.isFinite(v) && v > 0 ? Math.round(v * k) : null;
+  };
+  const clean = text
+    .trim()
+    .replace(/^(?:(?:зарплатная\s+вилка|зарплата|вилка|оплата|доход|з\/п|зп|salary|compensation)\s*[:\-–—]?\s*)/iu, '')
+    .replace(/(?:\s*(?:в\s+месяц|\/\s*мес\.?|per\s+month|\/?\s*mo\b|до\s+вычета(?:\s+налогов)?|\bnet\b|\bgross\b|\(\s*(?:net|gross)\s*\)|на\s+руки))+$/giu, (m) =>
+      /на\s+руки/iu.test(m) ? ' __NA_RUKI__' : '',
+    )
+    .trim();
+  const hasNaRuki = clean.endsWith('__NA_RUKI__');
+  const body = clean.replace(/\s*__NA_RUKI__$/, '').trim();
+  const curPat = '([₽$€₸₴£]|USDT|USD|EUR|RUB|KZT|UAH|GBP|руб\\.?|р\\.)';
+  const numPat = '(\\d[\\d\\s\\u00a0]*(?:[.,]\\d+)?\\s*[kк]?)';
+  const toCur = (raw?: string) => (raw ? CURRENCY[raw.toLowerCase()] ?? raw.toUpperCase() : null);
+
+  // 1. «от X до Y <cur>» / «от <cur> X до <cur> Y» / «до Y <cur>»
+  const m1 = new RegExp(`^(?:от\\s+|from\\s+)?${curPat}?\\s*${numPat}?\\s*(?:(?:до|to)\\s+${curPat}?\\s*${numPat})?\\s*${curPat}?$`, 'iu').exec(body);
+  if (m1) {
+    const cur = toCur(m1[1] || m1[3] || m1[5]) ?? (hasNaRuki ? 'RUB' : null);
+    const hasDoOnly = /^(?:до|to)\s+/i.test(body);
+    const min = hasDoOnly ? null : num(m1[2]);
+    const max = hasDoOnly ? num(m1[4] ?? m1[2]) : num(m1[4]);
+    if (cur && (min != null || max != null) && (!hasNaRuki || cur !== 'RUB' || (min ?? max ?? 0) >= 30_000)) {
+      return { min, max, currency: cur, period: 'month' };
+    }
+  }
+
+  // 2. Диапазон через тире/дефис: «300 000–420 000 ₽», «$3000 - $5000», «300 000 - 380 000» (с «на руки»)
+  const m2 = new RegExp(`^${curPat}?\\s*${numPat}\\s*[\\-–—]\\s*${curPat}?\\s*${numPat}\\s*${curPat}?$`, 'iu').exec(body);
+  if (m2) {
+    const cur = toCur(m2[1] || m2[3] || m2[5]) ?? (hasNaRuki ? 'RUB' : null);
+    const min = num(m2[2]);
+    const max = num(m2[4]);
+    if (cur && min != null && max != null && min <= max && (!hasNaRuki || cur !== 'RUB' || min >= 30_000)) {
+      return { min, max, currency: cur, period: 'month' };
+    }
+  }
+
+  return null;
 }
 
 export function feedProvider(cfg: FeedConfig): Provider {

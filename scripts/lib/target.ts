@@ -34,6 +34,7 @@ export const BOARDS: Record<string, string> = {
   'remoteok.com': 'remoteok',
   'remoteok.io': 'remoteok',
   'linkedin.com': 'linkedin',
+  'lnkd.in': 'linkedin',
   'wellfound.com': 'wellfound',
   'getonbrd.com': 'getonbrd',
   'hh.ru': 'hh',
@@ -116,7 +117,8 @@ export function pickApplyTarget(d: Record<string, any>): string {
   const cands = [
     ...((d.apply_channels ?? []) as Channel[]).map(channelTarget),
     targetFromUrl(d.real_url),
-    d.source,
+    // telegram в apply-priority — это личный контакт @handle (он уже в apply_channels); сам пост канала — только запасной источник
+    d.source !== 'telegram' ? d.source : null,
     ...((d.duplicates ?? []) as { source: string; url: string }[]).map((x) => {
       const t = targetFromUrl(x.url, x.source);
       // дубль-ссылка с внешнего домена, но помеченная источником (wellfound и т.п.) — доверяем source

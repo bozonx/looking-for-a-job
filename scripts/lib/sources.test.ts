@@ -49,6 +49,10 @@ test('зарплата из текста', () => {
   assert.deepEqual(parseSalaryText('от 60 000 до 90 000 ₽'), { min: 60000, max: 90000, currency: 'RUB', period: 'month' });
   assert.deepEqual(parseSalaryText('до 250 000 ₽'), { min: null, max: 250000, currency: 'RUB', period: 'month' });
   assert.deepEqual(parseSalaryText('от 3 000 $'), { min: 3000, max: null, currency: 'USD', period: 'month' });
+  assert.deepEqual(parseSalaryText('300 000–420 000 ₽ на руки (net)'), { min: 300000, max: 420000, currency: 'RUB', period: 'month' });
+  assert.deepEqual(parseSalaryText('300 000-380 000 на руки'), { min: 300000, max: 380000, currency: 'RUB', period: 'month' });
+  assert.deepEqual(parseSalaryText('Зарплата от 2000$'), { min: 2000, max: null, currency: 'USD', period: 'month' });
+  assert.deepEqual(parseSalaryText('$3000 - $5000'), { min: 3000, max: 5000, currency: 'USD', period: 'month' });
   assert.equal(parseSalaryText('Москва'), null);
 });
 
@@ -119,7 +123,8 @@ test('Telegram: разбор постов каналов, service_message, те�
   const b0 = await jobs[0]!.build();
   assert.equal(b0.data.real_url, 'https://jobs.lever.co/acme/123');
   assert.deepEqual(b0.data.salary, { min: 3000, max: null, currency: 'USD', period: 'month' });
-  assert.equal(b0.data.location, 'от 3 000 $ · Удалённо');
+  assert.equal(b0.data.location, 'Удалённо');
+  assert.ok(!b0.body.includes('?q=%23'), 'хэштеги не должны оставаться битыми ссылками ?q=%23');
 
   assert.equal(jobs[1]!.extId, 'test_ch_102');
   assert.equal(jobs[1]!.company, 'BetaTech');

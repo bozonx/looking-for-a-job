@@ -47,7 +47,7 @@ const today = new Date().toISOString().slice(0, 10);
 /** площадки, где кнопке «Apply» можно верить */
 const APPLY_BUTTON_HOSTS = new Set(['vuejobs.com', 'weworkremotely.com']);
 /** площадки, которые не трогаем вовсе */
-const SKIP_HOSTS = new Set(['news.ycombinator.com', 'himalayas.app', 'www.getonbrd.com', 'getonbrd.com', 'career.habr.com', 'www.ycombinator.com', 'jobicy.com', 'remotive.com', 'linkedin.com', 'www.linkedin.com']);
+const SKIP_HOSTS = new Set(['news.ycombinator.com', 't.me', 'telegram.me', 'himalayas.app', 'www.getonbrd.com', 'getonbrd.com', 'career.habr.com', 'www.ycombinator.com', 'jobicy.com', 'remotive.com', 'linkedin.com', 'www.linkedin.com', 'lnkd.in']);
 
 /** Ссылка на конкретную вакансию в ATS (не на общую доску компании). */
 const ATS_JOB = [
