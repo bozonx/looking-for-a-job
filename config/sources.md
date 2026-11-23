@@ -69,6 +69,36 @@
 
 ## Особенности
 
+### Компании из подборки LinkedIn: проверка 18.11.2026
+
+Добавлены только источники с работающим API и признаками международной удалёнки.
+Это основание для сбора, а не гарантия доступности каждой роли из Аргентины с гражданством РФ:
+ограничения конкретной вакансии проверяются при скоринге.
+
+| Компания | ATS / слаг | Основание |
+|---|---|---|
+| Automattic | Greenhouse / `automatticcareers` | [Международная удалёнка](https://automattic.com/work-with-us/); API содержит Experienced Software Engineer. Старый `automatticjobs` отвечает пустым списком. |
+| Customer.io | Greenhouse / `customerio` | [Вакансии](https://job-boards.greenhouse.io/customerio): Product/AI, Backend и Developer Experience с локацией Americas Remote. |
+| Cloudbeds | Greenhouse / `cloudbeds` | [Вакансии](https://job-boards.greenhouse.io/cloudbeds): Senior Software Engineer — Latin America; North America, в описании Remote First. |
+| Canonical | Greenhouse / `canonical` | [Вакансии](https://job-boards.greenhouse.io/canonical): Home based — Worldwide, включая разработку; региональные роли проверять отдельно. |
+| Brave Software | Greenhouse / `brave` | [Вакансии](https://job-boards.greenhouse.io/brave): Senior Build Systems Engineer — Anywhere; другие роли имеют ограничения. |
+| Kit | Ashby / `kit` | [Вакансии](https://jobs.ashbyhq.com/kit): инженерные роли Remote, команда по всему миру, преимущественно время восточного побережья США. |
+| Buffer | Ashby / `buffer` | [Вакансии](https://jobs.ashbyhq.com/buffer): Lead Security Engineer допускает UTC−3…UTC+3, есть Engineering Manager, Growth. |
+| Circle | Ashby / `circle` | [Вакансии](https://jobs.ashbyhq.com/circle): Lead Engineer, Member Growth — Anywhere, команда из 30+ стран. Это Circle.so, не криптовалютная Circle. |
+
+Уже подключены: GitLab, Grafana Labs, Linear, Supabase, PostHog, Zapier, DuckDuckGo, Toptal.
+Сам Ashby ранее не был подключён (исправление первоначальной оценки списка); текущие инженерные роли
+в проверенном API ограничены отдельными странами/ЕС, поэтому он не добавлен.
+
+Close сейчас публикует инженерные роли USA Only. В проверенных API Docker, 1Password, Bitwarden,
+Abnormal AI, Affirm, DigitalOcean и Coinbase не найдено достаточного основания для добавления
+как источников разработки из Аргентины. Help Scout, GitBook, RevenueCat и Xapo Bank
+в проверенных ответах не имеют открытых инженерных ролей; не добавлены на этом этапе.
+Deel на старом Ashby и Automattic на старом Greenhouse возвращают пустые списки.
+SafetyWing использует Pinpoint, Constructor — требует отдельной проверки актуального ATS;
+поддерживаемый источник для них не подключён. Для остальных компаний подборки совместимость
+с нашим ATS и доступность из Аргентины пока не подтверждены; отсутствие в конфигурации не означает запрет найма.
+
 - **ats** — не лента «новые сверху», а снимок всех открытых вакансий компании (`snapshot`): нет отсечки по
   `COLLECT_MAX_AGE_DAYS` (давно открытая вакансия всё ещё реальна) и нет остановки на известных. Вакансия пропала
   из списка → `possibly_closed: true`, вернулась → `false`. Компания, чей API не ответил, не трогается (предупреждение в логе).
