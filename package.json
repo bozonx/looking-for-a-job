@@ -8,6 +8,7 @@
   "scripts": {
     "collect": "node --env-file-if-exists=.env scripts/collect.ts",
     "collect:remoteok": "node --env-file-if-exists=.env scripts/collect.ts remoteok",
+    "prepare-scoring": "node --env-file-if-exists=.env scripts/prepare-scoring.ts",
     "pending": "node --env-file-if-exists=.env scripts/pending.ts",
     "dedupe": "node --env-file-if-exists=.env scripts/dedupe.ts",
     "score": "node --env-file-if-exists=.env scripts/score.ts",

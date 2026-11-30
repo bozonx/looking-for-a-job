@@ -77,7 +77,7 @@
 
 | Компания | ATS / слаг | Основание |
 |---|---|---|
-| Automattic | Greenhouse / `automatticcareers` | [Международная удалёнка](https://automattic.com/work-with-us/); API содержит Experienced Software Engineer. Старый `automatticjobs` отвечает пустым списком. |
+| Automattic | Отключён | `automatticcareers` вернул HTTP 404. [Официальный список вакансий](https://automattic.com/jobs/) доступен отдельно. |
 | Customer.io | Greenhouse / `customerio` | [Вакансии](https://job-boards.greenhouse.io/customerio): Product/AI, Backend и Developer Experience с локацией Americas Remote. |
 | Cloudbeds | Greenhouse / `cloudbeds` | [Вакансии](https://job-boards.greenhouse.io/cloudbeds): Senior Software Engineer — Latin America; North America, в описании Remote First. |
 | Canonical | Greenhouse / `canonical` | [Вакансии](https://job-boards.greenhouse.io/canonical): Home based — Worldwide, включая разработку; региональные роли проверять отдельно. |

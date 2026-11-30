@@ -151,6 +151,7 @@ include_title:
   - lider tecnico
 include_tags: [vue, vuejs, vue.js, vue 3, nuxt, nuxtjs, nuxt.js, react, reactjs, react.js, react native, next, next.js, nextjs, angular, svelte, sveltekit, javascript, typescript, node, nodejs, node.js, nestjs, tauri, electron, frontend, front-end, front end, frontend-engineer, full stack, full-stack, fullstack, full-stack-engineer, llm, ai, ai-native, agents, ai agents, ai engineering, n8n, automation]
 exclude_title:
+  - "выспался. создал чат-бота"
   - recruit
   - account executive
   - customer success

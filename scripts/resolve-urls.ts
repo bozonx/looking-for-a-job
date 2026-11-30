@@ -37,6 +37,7 @@ const val = (n: string) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : undefined;
 };
+const eligible = args.includes('--eligible');
 const force = args.includes('--force');
 const dryRun = args.includes('--dry-run');
 const limit = Number(val('--limit') ?? 40);
@@ -102,11 +103,27 @@ export function extractApplyUrl(html: string, pageUrl: string): { url: string; h
   return null;
 }
 
+/** Служебные контакты агрегаторов, попадающие в описание из меню и подвала. */
+function platformContact(c: Channel): boolean {
+  const value = c.value.toLowerCase();
+  return (c.type === 'email' && value === 'help@getmatch.ru')
+    || (c.type === 'telegram' && ['@g_jobbot', '@g_jobchannel'].includes(value))
+    || (c.type === 'facebook' && /^https?:\/\/(?:www\.)?facebook\.com\/weworkremotely(?:[/?#]|$)/.test(value));
+}
+
 async function main() {
   const files: VacancyFile[] = positional.length ? resolveTargets(positional).map(parseVacancy) : loadAll();
+  for (const v of files) {
+    const channels: Channel[] = v.data.apply_channels ?? [];
+    const filtered = channels.filter((c) => c.by !== 'resolve' || !platformContact(c));
+    if (filtered.length === channels.length) continue;
+    v.data.apply_channels = filtered;
+    deriveApply(v.data);
+    if (!dryRun) writeVacancy(v.file, v.data, v.body);
+  }
   const date = (v: VacancyFile) => String(v.data.posted_at ?? v.data.collected_at ?? '');
   const queue = files
-    .filter((v) => positional.length || (statuses.has(v.data.status ?? 'none') && !hasChannel(v.data) && (force || !v.data.real_url_tried_at)))
+    .filter((v) => (positional.length && !eligible) || (statuses.has(v.data.status ?? 'none') && !hasChannel(v.data) && (force || !v.data.real_url_tried_at)))
     .filter((v) => v.data.source_url && !SKIP_HOSTS.has(new URL(v.data.source_url).hostname))
     .sort((a, b) => date(b).localeCompare(date(a)));
 
@@ -130,6 +147,8 @@ async function main() {
   const notes: string[] = [...paused].map(([h, d]) => `${h}: на паузе до ${fmtUntil(d)} — не загружалась`);
   for (const n of notes) console.log(`⏸ ${n}`);
   let tried = 0;
+  let direct = 0;
+  let withChannels = 0;
   await Promise.all(
     [...byHost].map(async ([host, list]) => {
       let errorsInRow = 0;
@@ -157,7 +176,9 @@ async function main() {
         tried++;
         const html = res.ok ? await res.text() : (await res.body?.cancel().catch(() => {}), '');
         const hit = html ? extractApplyUrl(html, res.url) : null;
-        const chans: Channel[] = html ? extractChannels(htmlToMarkdown(html)).map((c) => ({ ...c, by: 'resolve' as const })) : [];
+        const chans: Channel[] = html ? extractChannels(htmlToMarkdown(html)).filter((c) => !platformContact(c)).map((c) => ({ ...c, by: 'resolve' as const })) : [];
+        if (chans.length) withChannels++;
+        if (hit && !v.data.real_url) direct++;
         if (chans.length) console.log(`  каналы ${v.data.id}: ${chans.map((c) => `${c.type} ${c.value}`).join(', ')}`);
         if (hit || chans.length) found.push(`${v.data.id} → ${[hit?.url, ...chans.map((c) => `${c.type} ${c.value}`)].filter(Boolean).join(', ')}${hit ? ` (${hit.how})` : ''}`);
         if (hit) {
@@ -178,7 +199,7 @@ async function main() {
     }),
   );
 
-  const summary = `- загружено страниц: ${tried} из ${total}; real_url/канал найден: ${found.length}${notes.length ? `\n${notes.map((n) => `- ⚠ ${n}`).join('\n')}` : ''}`;
+  const summary = `- загружено страниц: ${tried} из ${total}; новых прямых ссылок: ${direct}; вакансий с найденными каналами: ${withChannels}${notes.length ? `\n${notes.map((n) => `- ⚠ ${n}`).join('\n')}` : ''}`;
   console.log(`\n# ИТОГ ПОИСКА REAL_URL${dryRun ? ' (dry-run)' : ''}\n${summary}`);
   if (found.length) console.log('NEXT: npm run score (apply_target), npm run check-alive');
   if (!dryRun && tried) appendRunLog('resolve-urls', `## resolve-urls\n\n${summary}\n${found.map((s) => `\n- ${s}`).join('')}`);

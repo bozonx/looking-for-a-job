@@ -15,7 +15,7 @@
  * Пишет в front matter possibly_closed (true/false) и alive_checked_at (дата). Неизвестный результат possibly_closed не меняет.
  * По умолчанию пропускает проверенные сегодня (--force — проверить заново).
  */
-import { fetchWithRetry, pool } from './lib/http.ts';
+import { fetchWithRetry, HostBlockedError, pool } from './lib/http.ts';
 
 /** не больше стольких проверок одновременно — иначе сотни хостов = сотни открытых соединений */
 const PARALLEL_CHECKS = 8;
@@ -31,6 +31,7 @@ const val = (n: string) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : undefined;
 };
+const cached = args.includes('--cached');
 const force = args.includes('--force');
 const dryRun = args.includes('--dry-run');
 const statuses = new Set((val('--status') ?? 'none,selected,needs_attention').split(',').map((s) => s.trim()).filter(Boolean));
@@ -105,12 +106,12 @@ async function main() {
   const queue = files.filter((v) => {
     if (!positional.length && !statuses.has(v.data.status ?? 'none')) return false;
     if (!targetUrl(v.data)) return false;
-    return force || positional.length > 0 || v.data.alive_checked_at !== today;
+    return force || (positional.length > 0 && !cached) || v.data.alive_checked_at !== today;
   });
   const skippedNoUrl = files.filter((v) => (positional.length || statuses.has(v.data.status ?? 'none')) && !targetUrl(v.data)).length;
   console.log(`Проверяю ${queue.length} вакансий (без ссылки для проверки пропущено: ${skippedNoUrl})…`);
 
-  const stat = { open: 0, closed: 0, unknown: 0, error: 0 };
+  const stat = { open: 0, closed: 0, unknown: 0, blocked: 0, error: 0 };
   const closedNow: string[] = [];
   const reopened: string[] = [];
   // throttle в lib/http разводит запросы к одному хосту; разные хосты идут параллельно
@@ -120,7 +121,8 @@ async function main() {
       r = await checkUrl(targetUrl(v.data)!);
       if (!v.data.real_url) r.how = `source: ${r.how}`;
     } catch (e) {
-      stat.error++;
+      if (e instanceof HostBlockedError) stat.blocked++;
+      else stat.error++;
       console.log(`! ${v.data.id}: ${(e as Error).message}`);
       return;
     }
@@ -146,7 +148,7 @@ async function main() {
   });
 
   const summary =
-    `- проверено: ${queue.length}; открыты: ${stat.open}, закрыты: ${stat.closed}, неизвестно: ${stat.unknown}, ошибок: ${stat.error}\n` +
+    `- в очереди: ${queue.length}; открыты: ${stat.open}, закрыты: ${stat.closed}, неизвестно: ${stat.unknown}, пропущено из-за ограничения площадки: ${stat.blocked}, ошибок запросов: ${stat.error}\n` +
     `- без ссылки для проверки пропущено: ${skippedNoUrl}\n` +
     `- впервые помечены закрытыми: ${closedNow.length}; снова открыты: ${reopened.length}`;
   console.log(`\n# ИТОГ ПРОВЕРКИ${dryRun ? ' (dry-run)' : ''}\n${summary}`);

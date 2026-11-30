@@ -5,7 +5,7 @@
 Команды «запусти скоринг» и «скоринг» запускают обработку одного следующего батча уже собранных вакансий.
 
 1. Прочитай `config/preferences.md`, `config/regions.yaml`, `playbooks/scoring.md`, `config/sources.md`.
-2. Выполни шаги 3–6 из `playbooks/collect.md`: подготовка ссылок и проверка активности, `npm run pending`,
+2. Выполни шаги 3–6 из `playbooks/collect.md`: `npm run prepare-scoring` (ссылки, проверка активности и финальная очередь),
    скоринг только выданных вакансий, `npm run score`, `npm run validate`, `npm run top` и запись наблюдений.
    Размер батча задаёт `SCORE_MAX_PER_RUN`; `--all` и `--stale` — только по явной просьбе пользователя.
    Не запускай `npm run collect` и не переходи к следующему батчу автоматически.

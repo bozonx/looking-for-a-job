@@ -79,7 +79,7 @@ feeds:
 #   greenhouse: boards.greenhouse.io/<slug> · lever: jobs.lever.co/<slug> · ashby: jobs.ashbyhq.com/<slug>
 # Подбор: удалёнка, продуктовые стартапы, стек JS/TS/AI. Крупные корпорации без подходящей международной удалёнки не включены.
 ats:
-  greenhouse: [vercel, gitlab, grafanalabs, contentful, storyblok, netlify, airtable, wikimedia, flex, humansignal, givedirectly, automatticcareers, customerio, cloudbeds, canonical, brave]
+  greenhouse: [vercel, gitlab, grafanalabs, contentful, storyblok, netlify, airtable, wikimedia, flex, humansignal, givedirectly, customerio, cloudbeds, canonical, brave]
   ashby:
     kit: Kit
     buffer: Buffer
