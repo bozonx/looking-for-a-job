@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { marked } from 'marked';
 
-const ROOT = resolve(import.meta.dirname, '..');
+import { DATA_DIR } from './lib/env.ts';
 const RESUMES = join(PROFILE, 'resumes');
 import {
   PROFILE, LANGS, type Lang, type Project, type SoftSkillRef, splitFrontMatter, stripComments, readProjects, projectRefs,
@@ -302,7 +302,7 @@ function main(): void {
   const htmlOnly = flag('html');
   const projOverride = arg('projects')?.split(',').map((s) => s.trim()).filter(Boolean);
   const softOverride = arg('soft-skills')?.split(',').map((s) => s.trim()).filter(Boolean);
-  const baseDir = join(ROOT, 'data', 'generated', 'base');
+  const baseDir = join(DATA_DIR, 'generated', 'base');
   const jobs: Job[] = [];
 
   if (flag('all')) {

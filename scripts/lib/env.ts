@@ -1,11 +1,17 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
-/** JOB_ROOT is injected by the Nuxt/Nitro bundle (import.meta.dirname is wrong after bundling). */
-export const ROOT = process.env.JOB_ROOT || path.resolve(import.meta.dirname, '../..');
+/** Корень движка (scripts/, app/, шаблоны); JOB_ENGINE_ROOT подставляет Nuxt/Nitro. */
+export const ENGINE_ROOT = process.env.JOB_ENGINE_ROOT || path.resolve(import.meta.dirname, '../..');
+/** Корень рабочего проекта с данными (data/, profile/, config/); JOB_ROOT задаёт Nuxt/тесты. */
+export const ROOT = process.env.JOB_ROOT || process.cwd();
 export const DATA_DIR = path.join(ROOT, 'data');
 export const VACANCIES_DIR = path.join(DATA_DIR, 'vacancies');
 export const RUNS_DIR = path.join(DATA_DIR, 'runs');
-export const CONFIG_DIR = path.join(ROOT, 'config');
+export const PROFILE_DIR = path.join(ROOT, 'profile');
+export const CONFIG_DIR = fs.existsSync(path.join(ROOT, 'config'))
+  ? path.join(ROOT, 'config')
+  : path.join(ENGINE_ROOT, 'config');
 
 function num(name: string, def: number): number {
   const v = process.env[name];

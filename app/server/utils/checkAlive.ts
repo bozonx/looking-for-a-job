@@ -3,7 +3,8 @@
  * Скрипт сам пишет possibly_closed / alive_checked_at в файлы; UI видит это через обычное обновление списка.
  */
 import { spawn } from 'node:child_process';
-import { ROOT } from '../../../scripts/lib/env.ts';
+import path from 'node:path';
+import { ENGINE_ROOT, ROOT } from '../../../scripts/lib/env.ts';
 
 export interface CheckAliveState {
   running: boolean;
@@ -23,8 +24,12 @@ export const checkAliveState = (): CheckAliveState => ({ ...state });
 export function startCheckAlive(force: boolean): boolean {
   if (state.running) return false;
   Object.assign(state, { running: true, startedAt: new Date().toISOString(), finishedAt: null, exitCode: null, summary: '', last: 'запуск…' });
-  const args = ['--env-file-if-exists=.env', 'scripts/check-alive.ts', ...(force ? ['--force'] : [])];
-  const child = spawn(process.execPath, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  const args = ['--env-file-if-exists=.env', path.join(ENGINE_ROOT, 'scripts/check-alive.ts'), ...(force ? ['--force'] : [])];
+  const child = spawn(process.execPath, args, {
+    cwd: ROOT,
+    env: { ...process.env, JOB_ROOT: ROOT },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
   let out = '';
   const onData = (b: Buffer) => {
     out += b.toString();

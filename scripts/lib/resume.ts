@@ -5,9 +5,9 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { ROOT } from './env.ts';
+import { CONFIG_DIR, PROFILE_DIR } from './env.ts';
 
-export const PROFILE = join(ROOT, 'profile');
+export const PROFILE = PROFILE_DIR;
 export const LANGS = ['en', 'ru', 'es'] as const;
 export type Lang = (typeof LANGS)[number];
 
@@ -195,8 +195,8 @@ export interface TracksConfig {
   };
 }
 
-export const loadTracks = (): TracksConfig => parseYaml(readFileSync(join(ROOT, 'config', 'resume-tracks.yaml'), 'utf8'));
-export const loadTechDates = (): Record<string, number> => parseYaml(readFileSync(join(ROOT, 'config', 'tech-dates.yaml'), 'utf8'));
+export const loadTracks = (): TracksConfig => parseYaml(readFileSync(join(CONFIG_DIR, 'resume-tracks.yaml'), 'utf8'));
+export const loadTechDates = (): Record<string, number> => parseYaml(readFileSync(join(CONFIG_DIR, 'tech-dates.yaml'), 'utf8'));
 
 // ---------- разбор опыта
 

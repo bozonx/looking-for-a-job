@@ -1,7 +1,7 @@
 /** Анализ пробелов резюме и фактов (profile/resumes/<track>.md и profile/facts.md) относительно resume_match. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG_DIR, ROOT } from '../../../scripts/lib/env.ts';
+import { CONFIG_DIR, PROFILE_DIR } from '../../../scripts/lib/env.ts';
 import { loadCommonSkills } from '../../../scripts/lib/resume.ts';
 import { hasSpelling, resumeText, skillsInText } from '../../../scripts/lib/resumeskills.ts';
 import { loadSkills, normSkill } from '../../../scripts/lib/skills.ts';
@@ -17,7 +17,7 @@ export interface ResumeAnalysis {
 }
 
 function factsText(): string | null {
-  const f = path.join(ROOT, 'profile', 'facts.md');
+  const f = path.join(PROFILE_DIR, 'facts.md');
   if (!fs.existsSync(f)) return null;
   const base = fs.readFileSync(f, 'utf8');
   const common = loadCommonSkills();

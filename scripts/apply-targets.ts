@@ -4,12 +4,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './lib/env.ts';
+import { PROFILE_DIR } from './lib/env.ts';
 import { loadAll } from './lib/vacancy.ts';
 import { inMode, needsChannel, type Mode } from './lib/apply.ts';
 
 const mode = (process.argv[2] ?? 'all') as Mode;
-const accFile = path.join(ROOT, 'profile', 'accounts.md');
+const accFile = path.join(PROFILE_DIR, 'accounts.md');
 const accounts = new Map<string, string>();
 if (fs.existsSync(accFile)) {
   for (const l of fs.readFileSync(accFile, 'utf8').split('\n')) {

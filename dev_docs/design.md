@@ -70,8 +70,8 @@ Chromium по CDP), `apply-set` (набор с лимитами), `apply-mark` (
 
 | Фраза | Набор вакансий |
 |---|---|
-| «откликнись» | оба набора сразу: `selected` ∪ (`status: null` и `overall ≥ APPLY_SCORE_THRESHOLD`) |
-| «откликнись выбранным» | только `selected` |
+| «откликнись» / «откликнись выбранным» | только `selected` (по умолчанию) |
+| «откликнись на всё» | оба набора сразу: `selected` ∪ (`status: null` и `overall ≥ APPLY_SCORE_THRESHOLD`) |
 | «откликнись по скорингу» | только по порогу: `status: null` и `overall ≥ APPLY_SCORE_THRESHOLD` |
 | «повтори отклики» | `needs_attention` + `apply_failed` — повтор с обновлёнными `answers.md` / медиа |
 

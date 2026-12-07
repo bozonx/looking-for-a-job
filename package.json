@@ -2,6 +2,9 @@
   "name": "looking-for-a-job",
   "private": true,
   "type": "module",
+  "bin": {
+    "job": "./scripts/cli.ts"
+  },
   "engines": {
     "node": ">=23.6"
   },

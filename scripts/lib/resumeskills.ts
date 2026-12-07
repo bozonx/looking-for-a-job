@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './env.ts';
+import { PROFILE_DIR } from './env.ts';
 import { loadCommonSkills } from './resume.ts';
 import type { SkillDict } from './skills.ts';
 
@@ -37,7 +37,7 @@ export function skillsInText(text: string, dict: SkillDict): Set<string> {
 export function resumeText(track: string): string | null {
   // имя файла трека — через дефис (ai_engineer → ai-engineer.md)
   for (const name of [track, track.replace(/_/g, '-')]) {
-    const f = path.join(ROOT, 'profile', 'resumes', `${name}.md`);
+    const f = path.join(PROFILE_DIR, 'resumes', `${name}.md`);
     if (fs.existsSync(f)) {
       const base = fs.readFileSync(f, 'utf8');
       const common = loadCommonSkills();

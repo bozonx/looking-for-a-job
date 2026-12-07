@@ -1,9 +1,10 @@
 /**
  * Набор вакансий на отклик (dev_docs/apply-plan.md §6, шаг 1). Ничего не меняет.
- * `npm run apply-set -- [all|selected|scored|retry] [--json] [--no-limit] [id …]`
+ * `npm run apply-set -- [selected|all|scored|retry] [--json] [--no-limit] [id …]`
  *
+ * selected  — только selected (по умолчанию)
  * all       — selected ∪ (status: null, overall ≥ APPLY_SCORE_THRESHOLD, без стоп-флагов)
- * selected  — только selected;  scored — только по порогу;  retry — needs_attention + apply_failed
+ * scored    — только по порогу;  retry — needs_attention + apply_failed
  * id …      — конкретные вакансии (режим и пороги не применяются, исключения — только предупреждением)
  *
  * Исключает possibly_closed и ⚑; уже отправленные (application.md state: submitted) пропускает.
@@ -18,8 +19,8 @@ const args = process.argv.slice(2);
 const json = args.includes('--json');
 const noLimit = args.includes('--no-limit');
 const pos = args.filter((a) => !a.startsWith('--'));
-const MODES = ['all', 'selected', 'scored', 'retry'];
-const mode = (MODES.includes(pos[0] ?? '') ? pos.shift() : 'all') as Mode;
+const MODES = ['selected', 'all', 'scored', 'retry'];
+const mode = (MODES.includes(pos[0] ?? '') ? pos.shift() : 'selected') as Mode;
 const ids = pos;
 
 const all = loadAll();

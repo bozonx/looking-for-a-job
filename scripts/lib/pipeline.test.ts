@@ -68,9 +68,16 @@ test('набор откликов исключает закрытые, флаг�
   put('applied', { status: 'applied', scores: { overall: 100 } });
   put('li', { status: 'selected', apply_target: 'linkedin', real_url: 'https://linkedin.com/jobs/1' });
   put('li-sent', { status: 'applied', apply_target: 'linkedin', real_url: 'https://linkedin.com/jobs/2', applied_at: new Date().toISOString() });
+  const defaultRows = JSON.parse(cli('apply-set', ['--json'])).rows;
+  assert.deepEqual(defaultRows.map((r: any) => r.id), ['selected']);
   const rows = JSON.parse(cli('apply-set', ['all', '--json'])).rows;
   assert.deepEqual(rows.map((r: any) => r.id).sort(), ['scored', 'selected']);
   assert.equal(rows.find((r: any) => r.id === 'scored').confirm, true);
+  cli('apply-mark', ['selected', 'closed', 'в архиве']);
+  const afterClosed = parseVacancy(path.join(root, 'data/vacancies/selected.md')).data;
+  assert.equal(afterClosed.possibly_closed, true);
+  assert.equal(typeof afterClosed.alive_checked_at, 'string');
+  assert.deepEqual(JSON.parse(cli('apply-set', ['--json'])).rows, []);
   put('retry', { status: 'apply_failed' });
   assert.deepEqual(JSON.parse(cli('apply-set', ['retry', '--json'])).rows.map((r: any) => r.id), ['retry']);
 });
