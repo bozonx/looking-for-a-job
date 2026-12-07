@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './env.ts';
+import { loadCommonSkills } from './resume.ts';
 import type { SkillDict } from './skills.ts';
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,12 +33,16 @@ export function skillsInText(text: string, dict: SkillDict): Set<string> {
   return found;
 }
 
-/** Текст базового резюме трека или null, если файла нет. */
+/** Текст базового резюме трека (+ общие навыки из common-skills.md, которые подставляет рендер) или null. */
 export function resumeText(track: string): string | null {
   // имя файла трека — через дефис (ai_engineer → ai-engineer.md)
   for (const name of [track, track.replace(/_/g, '-')]) {
     const f = path.join(ROOT, 'profile', 'resumes', `${name}.md`);
-    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8');
+    if (fs.existsSync(f)) {
+      const base = fs.readFileSync(f, 'utf8');
+      const common = loadCommonSkills();
+      return common.length ? `${base}\n${common.join(', ')}` : base;
+    }
   }
   return null;
 }

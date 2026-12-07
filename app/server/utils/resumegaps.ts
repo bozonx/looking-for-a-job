@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONFIG_DIR, ROOT } from '../../../scripts/lib/env.ts';
+import { loadCommonSkills } from '../../../scripts/lib/resume.ts';
 import { hasSpelling, resumeText, skillsInText } from '../../../scripts/lib/resumeskills.ts';
 import { loadSkills, normSkill } from '../../../scripts/lib/skills.ts';
 
@@ -17,7 +18,10 @@ export interface ResumeAnalysis {
 
 function factsText(): string | null {
   const f = path.join(ROOT, 'profile', 'facts.md');
-  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+  if (!fs.existsSync(f)) return null;
+  const base = fs.readFileSync(f, 'utf8');
+  const common = loadCommonSkills();
+  return common.length ? `${base}\n${common.join(', ')}` : base;
 }
 
 export function resumeGaps(rm: Record<string, any> | null | undefined): string[] | null {

@@ -18,7 +18,7 @@ import { loadAll } from './lib/vacancy.ts';
 import { loadSkills, normSkill } from './lib/skills.ts';
 import { skillsInText } from './lib/resumeskills.ts';
 import {
-  PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, loadTechDates, parseJobs, anachronisms,
+  PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, loadTechDates, parseJobs, anachronisms, loadCommonSkills,
 } from './lib/resume.ts';
 
 const arg = (n: string) => {
@@ -92,8 +92,9 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
     else {
       const dict = loadSkills();
       const projText = refs.map((p) => `${p.desc ?? ''} ${all.get(p.id)?.stack ?? ''}`).join(' ');
-      const have = skillsInText(text + ' ' + projText, dict);
-      const pool = skillsInText(readFileSync(join(PROFILE, 'facts.md'), 'utf8'), dict);
+      const commonText = loadCommonSkills().join(', ');
+      const have = skillsInText(text + ' ' + projText + ' ' + commonText, dict);
+      const pool = skillsInText(readFileSync(join(PROFILE, 'facts.md'), 'utf8') + ' ' + commonText, dict);
       for (const [kind, list] of [['required', v.data.resume_match.required], ['nice_to_have', v.data.resume_match.nice_to_have]] as const) {
         for (const s of (list ?? []) as string[]) {
           const n = normSkill(String(s), dict).name;
