@@ -46,10 +46,11 @@ node_modules/
 .nuxt/
 .output/
 
-# Эфемерные файлы состояния и временные артефакты
-data/state/*.lock
-data/state/screenshot.png
-data/state/browser-last-tab.txt
+# Вакансии, логи запусков и состояние (локальные рабочие данные)
+data/vacancies/
+data/runs/
+data/state/
+data/pending_batch_*.json
 `;
 
 function syncAgentFiles(targetRoot: string): void {
