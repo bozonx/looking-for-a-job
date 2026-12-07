@@ -14,9 +14,19 @@
 Движок можно подключить к отдельному приватному репозиторию, чтобы код оставался здесь, а все вакансии, резюме, конфиги и запуски хранились отдельно:
 
 ```bash
+# 1. Установите зависимости в папке движка
+cd looking-for-a-job && npm install && cd ..
+
+# 2. Инициализируйте отдельный приватный проект для данных
 mkdir my-job-search && cd my-job-search
 node ../looking-for-a-job/scripts/cli.ts init
 npm install
 ```
 
 Команда `init` создаст `package.json`, `.gitignore`, `.env`, стартовые `config/`, `profile/` и скопирует `AGENTS.md` и `playbooks/` для работы AI-агента. Все команды (`npm run collect`, `npm run score`, `npm run dev`, `npm run validate` и т.д.) запускаются прямо из папки `my-job-search`. При обновлении движка синхронизируйте инструкции агента командой `npm run sync`.
+
+## Адаптация под себя
+
+По умолчанию проект настроен под исходный профиль автора (Senior Frontend / Fullstack / AI / Automation, удалёнка или офис в Аргентине).
+- Основные предпочтения, веса, источники, предфильтр и треки резюме правятся в `config/` (см. [docs/getting-started.md](docs/getting-started.md)).
+- Часть ограничений пока зашита в TypeScript-коде: список треков (`TRACKS`) и стоп-флагов (`STOP_FLAGS`, включая `office_outside_ar`) — в `scripts/lib/enums.ts`, гео-скрининг под Аргентину (`hire_from_ar`) — в `scripts/lib/geoscreen.ts` и `scripts/lib/location.ts`. При адаптации под другую страну или другой набор направлений поправьте эти файлы вместе с `config/`.

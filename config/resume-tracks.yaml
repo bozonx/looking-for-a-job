@@ -4,7 +4,7 @@
 #
 # Правило стека: последние 2 места — стек трека, первые 2 — «противоположный», чтобы был виден опыт обоих.
 # Под вакансию: стек вакансии на последних местах, самый приоритетный — на последнем; если вакансия
-# требует несколько фреймворков (Vue + React, Angular + React) — ставить именно их, самый важный — на JBS.
+# требует несколько фреймворков (Vue + React, Angular + React) — ставить именно их, самый важный — на последнем месте.
 # Год выхода технологии ≤ года окончания места (config/tech-dates.yaml). {STATE} — первый подходящий по дате.
 
 stacks:
@@ -14,62 +14,61 @@ stacks:
   nest: { BE: NestJS }
   express: { BE: Express }
 
-# Порядок мест: от последнего к первому. Даты и компании — profile/facts.md.
-jobs: [JBS, ContentX, Shutterfly, TruckViewer]
+# Порядок мест: от последнего к первому. Замените на свои компании и даты из profile/facts.md.
+jobs: [Acme Inc, Beta Labs, Gamma Tech, Delta Soft]
 
 tracks:
   vue:
     title: Senior Frontend Engineer (Vue.js)
-    projects: [fastcat, neptu-themes, tyco]
+    projects: [my-editor, cli-helper, demo-app]
     places:
-      JBS: { stack: [vue, nest], title: Senior Frontend Engineer }
-      ContentX: { stack: [vue, nest], title: Senior Frontend Developer }
-      Shutterfly: { stack: [react, express], title: Senior Software Engineer }
-      TruckViewer: { stack: [react, express], title: Software Engineer }
+      Acme Inc: { stack: [vue, nest], title: Senior Frontend Engineer }
+      Beta Labs: { stack: [vue, nest], title: Senior Frontend Developer }
+      Gamma Tech: { stack: [react, express], title: Senior Software Engineer }
+      Delta Soft: { stack: [react, express], title: Software Engineer }
   react:
     title: Senior Frontend Engineer (React)
-    projects: [fastcat, billing-ai-apps, tyco]
+    projects: [my-editor, ai-toolkit, demo-app]
     places:
-      JBS: { stack: [react, nest], title: Senior Frontend Engineer }
-      ContentX: { stack: [react, nest], title: Senior Frontend Developer }
-      Shutterfly: { stack: [vue, express], title: Senior Software Engineer }
-      TruckViewer: { stack: [vue, express], title: Software Engineer }
+      Acme Inc: { stack: [react, nest], title: Senior Frontend Engineer }
+      Beta Labs: { stack: [react, nest], title: Senior Frontend Developer }
+      Gamma Tech: { stack: [vue, express], title: Senior Software Engineer }
+      Delta Soft: { stack: [vue, express], title: Software Engineer }
   angular:
     title: Senior Frontend Engineer (Angular)
-    projects: [fastcat, billing-ai-apps]
+    projects: [my-editor, ai-toolkit]
     places:
-      JBS: { stack: [angular, nest], title: Senior Frontend Engineer }
-      ContentX: { stack: [angular, nest], title: Senior Frontend Developer }
-      Shutterfly: { stack: [vue, express], title: Senior Software Engineer }
-      TruckViewer: { stack: [vue, express], title: Software Engineer }
+      Acme Inc: { stack: [angular, nest], title: Senior Frontend Engineer }
+      Beta Labs: { stack: [angular, nest], title: Senior Frontend Developer }
+      Gamma Tech: { stack: [vue, express], title: Senior Software Engineer }
+      Delta Soft: { stack: [vue, express], title: Software Engineer }
   fullstack:
     # React + Node/NestJS + TS + Redux; старые места — фронтенд, чтобы был виден опыт и фронта, и бэка.
-    # DevOps — большой опыт, но как часть fullstack-работы, не отдельная роль.
     title: Senior Full Stack Engineer
-    projects: [billing-ai-apps, image-processing, fastcat]
+    projects: [ai-toolkit, cli-helper, my-editor]
     places:
-      JBS: { stack: [react, nest], title: Senior Full Stack Engineer }
-      ContentX: { stack: [react, nest], title: Senior Software Engineer }
-      Shutterfly: { stack: [react, express], title: Senior Frontend Developer }
-      TruckViewer: { stack: [react, express], title: Frontend Developer }
+      Acme Inc: { stack: [react, nest], title: Senior Full Stack Engineer }
+      Beta Labs: { stack: [react, nest], title: Senior Software Engineer }
+      Gamma Tech: { stack: [react, express], title: Senior Frontend Developer }
+      Delta Soft: { stack: [react, express], title: Frontend Developer }
   ai_engineer:
     file: ai-engineer
     title: Senior Software Engineer (AI)
-    projects: [ai-kit, tyco, billing-ai-apps]
+    projects: [ai-toolkit, demo-app, my-editor]
     places:
-      JBS: { stack: [react, nest], title: Senior AI Engineer, focus: ai }
-      ContentX: { stack: [react, nest], title: Senior Full Stack Engineer }
-      Shutterfly: { stack: [react, express], title: Senior Software Engineer }
-      TruckViewer: { stack: [react, express], title: Software Engineer }
+      Acme Inc: { stack: [react, nest], title: Senior AI Engineer, focus: ai }
+      Beta Labs: { stack: [react, nest], title: Senior Full Stack Engineer }
+      Gamma Tech: { stack: [react, express], title: Senior Software Engineer }
+      Delta Soft: { stack: [react, express], title: Software Engineer }
   automation:
-    # JBS — автоматизация бизнес-процессов и микроконтроллеров (n8n, AI, Arduino/Raspberry Pi/ESP32).
+    # Последнее место — автоматизация бизнес-процессов и интеграции (n8n, AI, API/вебхуки).
     title: AI Automation Engineer
-    projects: [ai-kit, image-processing, tyco]
+    projects: [ai-toolkit, cli-helper, demo-app]
     places:
-      JBS: { stack: [vue, nest], title: Automation Engineer (AI & IoT), focus: automation }
-      ContentX: { stack: [vue, nest], title: Senior Full Stack Developer }
-      Shutterfly: { stack: [react, express], title: Senior Software Engineer }
-      TruckViewer: { stack: [react, express], title: Software Engineer }
+      Acme Inc: { stack: [vue, nest], title: Automation Engineer (AI), focus: automation }
+      Beta Labs: { stack: [vue, nest], title: Senior Full Stack Developer }
+      Gamma Tech: { stack: [react, express], title: Senior Software Engineer }
+      Delta Soft: { stack: [react, express], title: Software Engineer }
 
 # Вариации должностей, которые чаще всего встречаются в вакансиях (data/runs/*-insights.md, заголовки вакансий).
 # Используются в общих заготовках, чтобы места работы не звучали одинаково.

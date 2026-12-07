@@ -5,8 +5,23 @@
 ## 1. Окружение
 
 - **Node.js ≥ 23.6** — скрипты на TypeScript запускаются нативно, без сборки. Проверка: `node -v`.
-- **Агент** — Claude Code, Codex или любой другой, умеющий читать `AGENTS.md`. Запускается из корня репозитория.
+- **Агент** — Claude Code, Codex или любой другой, умеющий читать `AGENTS.md`. Запускается из корня рабочего проекта.
 - **Chromium/Chrome** — нужен для откликов и PDF резюме. Для откликов запустите `npm run browser:start` (CDP :9222); сбор открытых API и лент работает без браузера.
+
+### Вариант А (рекомендуется): отдельный приватный репозиторий для данных
+
+Код движка остаётся в `looking-for-a-job`, а ваши `profile/`, `config/`, `data/` и `.env` живут в отдельной папке:
+
+```bash
+cd looking-for-a-job && npm install && cd ..
+mkdir my-job-search && cd my-job-search
+node ../looking-for-a-job/scripts/cli.ts init
+npm install
+```
+
+Команда `init` создаст `package.json`, `.gitignore`, `.env`, стартовые `config/`, шаблоны `profile/*.example.md` и скопирует `AGENTS.md` + `playbooks/`. Все дальнейшие шаги выполняются внутри `my-job-search`. После обновления движка запускайте `npm run sync`.
+
+### Вариант Б: всё в одной папке (прямо в репозитории движка)
 
 ```bash
 npm install
@@ -16,9 +31,9 @@ cp .env.example .env      # необязательно: у всех параме
 Проверка, что всё живо:
 
 ```bash
-npm run typecheck
 npm run validate          # на пустой data/ напишет «Checked 0»
 ```
+(В корне движка также доступны `npm run typecheck` и `npm test`.)
 
 ## 2. Личные данные — `profile/`
 

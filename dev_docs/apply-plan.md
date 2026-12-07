@@ -194,7 +194,7 @@ title: Senior Vue.js Developer
 apply_url: https://jobs.ashbyhq.com/acme/…
 apply_method: ats-ashby        # или email
 lang: en
-resume: Ivan_Kozyrin_vue_en.pdf
+resume: Jane_Doe_vue_en.pdf
 cover_letter: cover-letter.en.md
 state: prepared                # prepared → filled → submitted | skipped
 prepared_at: 2026-11-16T12:00:00Z
@@ -205,8 +205,8 @@ submitted_at: null
 
 | Поле | Обяз. | Ответ | Источник |
 |---|---|---|---|
-| First name | да | Ivan | about |
-| Resume | да | Ivan_Kozyrin_vue_en.pdf | resume |
+| First name | да | Jane | about |
+| Resume | да | Jane_Doe_vue_en.pdf | resume |
 | Years of experience with Vue | да | 7 | answers |
 | Salary expectations | нет | — (пропущено) | answers: правило |
 
@@ -219,7 +219,7 @@ submitted_at: null
 - капча; видео 1 мин «о себе» (спецмедиа)
 
 ## Email (только для apply_method: email)
-To: … · Subject: … · Вложение: Ivan_Kozyrin_vue_en.pdf
+To: … · Subject: … · Вложение: Jane_Doe_vue_en.pdf
 <тело письма>
 
 ## Итог

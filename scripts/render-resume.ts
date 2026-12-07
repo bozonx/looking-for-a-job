@@ -3,7 +3,7 @@
  *   описание можно переопределить: projects: [{id, desc}]) + образование (facts.md) + soft skills (soft-skills.md).
  * markdown → HTML-шаблон → PDF через headless Chromium (один столбец, текстовый слой, без таблиц и картинок).
  *
- *   npm run render-resume -- --track vue [--lang en|ru|es] [--projects fastcat,tyco] [--out file.pdf] [--html]
+ *   npm run render-resume -- --track vue [--lang en|ru|es] [--projects my-editor,demo-app] [--out file.pdf] [--html]
  *   npm run render-resume -- --file data/generated/<id>/resume.en.md [--out …]
  *   npm run render-resume -- --all            все треки × языки, для которых есть исходник
  *

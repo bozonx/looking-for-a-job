@@ -5,6 +5,7 @@
  * и делегирует выполнение скриптам или Nuxt UI внутри движка (ENGINE_ROOT).
  */
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -40,8 +41,11 @@ const SCRIPTS: Record<string, { file: string; preset?: string[] }> = {
   geoscreen: { file: 'geoscreen.ts' },
 };
 
-const DATA_GITIGNORE = `# Зависимости и кэш
+const DATA_GITIGNORE = `# Зависимости, окружение и кэш
 node_modules/
+.env
+.env.*
+!.env.example
 *.log
 .nuxt/
 .output/
@@ -185,8 +189,26 @@ if (cmd === 'sync') {
   process.exit(0);
 }
 
+function resolveNuxtBin(): string {
+  const candidates = [
+    () => createRequire(import.meta.url).resolve('nuxt/bin/nuxt.mjs'),
+    () => createRequire(path.join(USER_ROOT, 'package.json')).resolve('nuxt/bin/nuxt.mjs'),
+    () => path.join(ENGINE_ROOT, 'node_modules/nuxt/bin/nuxt.mjs'),
+  ];
+  for (const get of candidates) {
+    try {
+      const p = get();
+      if (fs.existsSync(p)) return p;
+    } catch {
+      // пробуем следующий вариант
+    }
+  }
+  console.error(`✗ Не найден Nuxt. Установите зависимости в папке движка:\n  cd ${ENGINE_ROOT} && npm install`);
+  process.exit(1);
+}
+
 if (cmd === 'dev' || cmd === 'ui:build') {
-  const nuxtBin = path.join(ENGINE_ROOT, 'node_modules/nuxt/bin/nuxt.mjs');
+  const nuxtBin = resolveNuxtBin();
   const sub = cmd === 'dev' ? 'dev' : 'build';
   const appDir = path.join(ENGINE_ROOT, 'app');
   process.exit(runNode([nuxtBin, sub, appDir, ...rest]));
