@@ -80,8 +80,12 @@
 1. Резюме: всегда `playbooks/tailor.md` §3 → `resume.<lang>.md` + `tailor.md`, проверка `npm run resume-check -- --file …`,
    PDF — `npm run render-resume -- --file …`. Базовый PDF `data/generated/base/…` — только если пользователь так сказал.
    Вопросы из `resume-check` («нет в facts.md») — в общий список вопросов шага 2.5 и в `profile/questions.md`.
-2. Письмо — если нужно (`config/cover-letter.md`, «Когда писать»): `cover-letter.<lang>.md`. Есть текстовое поле —
-   вставляй текст; только загрузка файла — сохрани `cover-letter.<lang>.txt` рядом и загрузи его.
+2. Письмо — если нужно (`config/cover-letter.md`, «Когда писать»): `cover-letter.<lang>.md`. Пиши строго после
+   резюме (шаг 3.1): достижения, стек и цифры должны совпадать с `resume.<lang>.md`, формат работы — из `about.md`/`answers.md`;
+   обязательно проверь `requirements_special` вакансии (`keyword`, `cover_letter`, `note`) и сверь письмо по чеклисту
+   `config/cover-letter.md`. Есть текстовое поле — вставляй текст; только загрузка файла — проверь допустимые форматы поля
+   (если принимает `.txt` — сохрани `cover-letter.<lang>.txt` рядом и загрузи; если только `.pdf` — собери `cover-letter.<lang>.pdf`
+   рядом и загрузи его).
 3. `application.md` по шаблону `apply-plan.md` §7: front matter (`state: prepared`, `prepared_at`), таблица «Поля»
    (каждое поле формы: обязательность, ответ, источник), «Развёрнутые ответы», «Мне», «Email» (для email-отклика).
    Генерируемые ответы — `apply-plan.md` §4.3: язык формы, прямой ответ первым, 1–2 доказательства из опыта словами вакансии,
