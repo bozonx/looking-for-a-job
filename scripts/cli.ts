@@ -50,8 +50,9 @@ node_modules/
 .nuxt/
 .output/
 
-# Вакансии, логи запусков и состояние (локальные рабочие данные)
+# Вакансии, сгенерированные артефакты, логи запусков и состояние (локальные рабочие данные)
 data/vacancies/
+data/generated/
 data/runs/
 data/state/
 data/pending_batch_*.json
@@ -62,17 +63,7 @@ function syncAgentFiles(targetRoot: string): void {
     const src = path.join(ENGINE_ROOT, name);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(targetRoot, name));
   }
-  const srcPlaybooks = path.join(ENGINE_ROOT, 'playbooks');
-  const dstPlaybooks = path.join(targetRoot, 'playbooks');
-  if (fs.existsSync(srcPlaybooks)) {
-    fs.mkdirSync(dstPlaybooks, { recursive: true });
-    for (const file of fs.readdirSync(srcPlaybooks)) {
-      if (file.endsWith('.md')) {
-        fs.copyFileSync(path.join(srcPlaybooks, file), path.join(dstPlaybooks, file));
-      }
-    }
-  }
-  console.log('✓ AGENTS.md и playbooks/ синхронизированы с движком');
+  console.log('✓ AGENTS.md и CLAUDE.md синхронизированы с движком');
 }
 
 function copyIfMissing(src: string, dst: string): void {
@@ -133,8 +124,8 @@ function initProject(): void {
     copyExamples(srcProfile, path.join(USER_ROOT, 'profile'));
   }
 
-  // Стартовый config/ и .env (не затирает существующие файлы)
-  copyIfMissing(path.join(ENGINE_ROOT, 'config'), path.join(USER_ROOT, 'config'));
+  // Пустая папка config/ для локальных переопределений (дефолты подтягиваются из движка) и .env
+  fs.mkdirSync(path.join(USER_ROOT, 'config'), { recursive: true });
   copyIfMissing(path.join(ENGINE_ROOT, '.env.example'), path.join(USER_ROOT, '.env'));
 
   const pkgPath = path.join(USER_ROOT, 'package.json');

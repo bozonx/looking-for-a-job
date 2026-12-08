@@ -13,9 +13,9 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT, CONFIG_DIR } from './lib/env.ts';
+import { ROOT } from './lib/env.ts';
 import { loadAll } from './lib/vacancy.ts';
-import { loadSkills, normSkill } from './lib/skills.ts';
+import { loadDict, loadSkills, normSkill } from './lib/skills.ts';
 import { skillsInText } from './lib/resumeskills.ts';
 import {
   PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, loadTechDates, parseJobs, anachronisms, loadCommonSkills,
@@ -106,7 +106,7 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
 
       // покрытие soft_requirements вакансии
       if (softPool.size) {
-        const softDict = loadSkills(join(CONFIG_DIR, 'soft-requirements.yaml'));
+        const softDict = loadDict('soft-requirements.yaml');
         const defaultCount = cfg.limits.soft_skills_default ?? 7;
         const activeIds = new Set(softRefs.length ? softRefs.map((s) => s.id) : [...softPool.keys()].slice(0, defaultCount));
         for (const req of (v.data.resume_match.soft_requirements ?? []) as string[]) {

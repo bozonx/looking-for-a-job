@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { CONFIG_DIR } from './env.ts';
+import { resolveConfig } from './env.ts';
 
 interface PrefilterConfig {
   include_title: string[];
@@ -36,7 +36,7 @@ function toRe(w: string): RegExp {
 export type Prefilter = (title: string, tags: string[], company?: string | null, text?: string | null) => { ok: boolean; reason: string };
 
 export function loadPrefilter(): Prefilter {
-  const pf = YAML.parse(fs.readFileSync(path.join(CONFIG_DIR, 'prefilter.yaml'), 'utf8')) as PrefilterConfig;
+  const pf = YAML.parse(fs.readFileSync(resolveConfig('prefilter.yaml'), 'utf8')) as PrefilterConfig;
   const exclude = (pf.exclude_title ?? []).map((w) => [w, toRe(w)] as const);
   const excludeSoft = (pf.exclude_title_soft ?? []).map((w) => [w, toRe(w)] as const);
   const strong = (pf.strong_title ?? []).map((w) => [w, toRe(w)] as const);

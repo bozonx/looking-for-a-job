@@ -20,10 +20,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG_DIR, DATA_DIR, RUNS_DIR, today } from './lib/env.ts';
+import { DATA_DIR, RUNS_DIR, today } from './lib/env.ts';
 import { appendRunLog } from './lib/runlog.ts';
 import { TRACKS } from './lib/schema.ts';
-import { loadSkills, normSkill } from './lib/skills.ts';
+import { loadDict, loadSkills, normSkill } from './lib/skills.ts';
 import { loadAll } from './lib/vacancy.ts';
 import { inMarket, MARKET_FIT, needsMarketFields } from './lib/market.ts';
 import { addToFunnel, backupsDir, emptyFunnel, MIN_APPLIED, resumeVersions, SILENCE_DAYS, versionOf, type Funnel } from './lib/outcomes.ts';
@@ -36,7 +36,7 @@ const since = opt('--since') ?? new Date(Date.now() - days * 86400e3).toISOStrin
 const save = !args.includes('--no-save');
 
 const dict = loadSkills();
-const respDict = loadSkills(path.join(CONFIG_DIR, 'responsibilities.yaml'));
+const respDict = loadDict('responsibilities.yaml');
 const all = loadAll();
 const vac = all.filter((v) => String(v.data.collected_at) >= since);
 const scored = vac.filter((v) => v.data.scores);

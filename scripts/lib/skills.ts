@@ -1,8 +1,7 @@
 /** Словарь навыков config/skills.yaml: нормализация синонимов к каноническому имени. */
 import fs from 'node:fs';
-import path from 'node:path';
 import YAML from 'yaml';
-import { CONFIG_DIR } from './env.ts';
+import { configLayers } from './env.ts';
 
 export interface SkillDict {
   /** любое написание (строчными) → каноническое имя */
@@ -14,8 +13,8 @@ export interface SkillDict {
 
 const key = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
-export function loadSkills(file = path.join(CONFIG_DIR, 'skills.yaml')): SkillDict {
-  const raw = (YAML.parse(fs.readFileSync(file, 'utf8')) ?? {}) as Record<string, string[] | null>;
+export function loadSkills(fileOrFiles: string | string[] = configLayers('skills.yaml')): SkillDict {
+  const files = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
   const alias = new Map<string, string>();
   const canonical = new Set<string>();
   const conflicts: string[] = [];
@@ -24,13 +23,21 @@ export function loadSkills(file = path.join(CONFIG_DIR, 'skills.yaml')): SkillDi
     if (prev && prev !== c) conflicts.push(`«${k}»: ${prev} / ${c}`);
     alias.set(k, c);
   };
-  for (const [name, syn] of Object.entries(raw)) {
-    const c = key(name);
-    canonical.add(c);
-    put(c, c);
-    for (const s of syn ?? []) put(key(s), c);
+  for (const file of files) {
+    const raw = (YAML.parse(fs.readFileSync(file, 'utf8')) ?? {}) as Record<string, string[] | null>;
+    for (const [name, syn] of Object.entries(raw)) {
+      const c = key(name);
+      canonical.add(c);
+      put(c, c);
+      for (const s of syn ?? []) put(key(s), c);
+    }
   }
   return { alias, canonical, conflicts };
+}
+
+/** Загрузить словарь из config/<name> со слиянием слоёв (база ядра + локальное дополнение). */
+export function loadDict(name: string): SkillDict {
+  return loadSkills(configLayers(name));
 }
 
 /** Каноническое имя; неизвестный навык возвращается нормализованным как есть. */

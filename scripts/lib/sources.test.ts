@@ -9,7 +9,7 @@ import path from 'node:path';
 import { providers } from '../providers/index.ts';
 import { BOARDS, applyMethodFromUrl, loadPriority, targetFromUrl } from './target.ts';
 import { sourceConfig } from './job.ts';
-import { CONFIG_DIR } from './env.ts';
+import { resolveConfig } from './env.ts';
 import { feedProvider, parseSalaryText } from '../providers/feed.ts';
 import { normalizeChannel, parseTelegramPage } from '../providers/telegram.ts';
 
@@ -33,7 +33,7 @@ test('freshness_days: ключи — известные источники, у �
 });
 
 test('каждый источник описан в таблице config/sources.md', () => {
-  const md = fs.readFileSync(path.join(CONFIG_DIR, 'sources.md'), 'utf8');
+  const md = fs.readFileSync(resolveConfig('sources.md'), 'utf8');
   assert.deepEqual(ids.filter((id) => !new RegExp(`^\\| ${id} \\|`, 'm').test(md)), []);
 });
 

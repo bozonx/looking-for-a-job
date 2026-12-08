@@ -1,6 +1,5 @@
 import path from 'node:path';
-import { CONFIG_DIR } from './lib/env.ts';
-import { loadSkills, normSkill } from './lib/skills.ts';
+import { loadDict, normSkill } from './lib/skills.ts';
 /** Совместимая миграция производных полей. По умолчанию только предварительный просмотр. */
 import { loadAll, writeVacancy } from './lib/vacancy.ts';
 import { bestTrack, monthlyUsd } from './lib/derived.ts';
@@ -9,7 +8,7 @@ import { VacancySchema } from './lib/schema.ts';
 
 const apply = process.argv.includes('--write');
 const weights = loadWeights();
-const dictionaries = Object.fromEntries([['domain', 'domains.yaml'], ['product_type', 'product-types.yaml'], ['soft_requirements', 'soft-requirements.yaml']].map(([k, f]) => [k!, loadSkills(path.join(CONFIG_DIR, f!))]));
+const dictionaries = Object.fromEntries([['domain', 'domains.yaml'], ['product_type', 'product-types.yaml'], ['soft_requirements', 'soft-requirements.yaml']].map(([k, f]) => [k!, loadDict(f!)]));
 const changes = loadAll().flatMap(v => {
   const data: Record<string, any> = { ...v.data, salary_usd_month: monthlyUsd(v.data.salary),
     employer_group: v.data.region ?? null,

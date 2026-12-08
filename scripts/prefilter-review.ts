@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { CONFIG_DIR, RUNS_DIR } from './lib/env.ts';
+import { resolveConfig, RUNS_DIR } from './lib/env.ts';
 import { appendRunLog } from './lib/runlog.ts';
 
 const args = process.argv.slice(2);
@@ -45,7 +45,7 @@ for (const f of files) {
 }
 const all = [...items.values()];
 
-const pf = YAML.parse(fs.readFileSync(path.join(CONFIG_DIR, 'prefilter.yaml'), 'utf8')) ?? {};
+const pf = YAML.parse(fs.readFileSync(resolveConfig('prefilter.yaml'), 'utf8')) ?? {};
 const keyRe = (w: string) => {
   const word = String(w).replace(/^@/, '').replace(/\$$/, '');
   const e = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

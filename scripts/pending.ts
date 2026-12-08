@@ -13,8 +13,8 @@
  * откликаться на них поздно, токены на скоринг не тратим. Файлы остаются (видны в UI); `--stale` — взять и их.
  */
 import path from 'node:path';
-import { CONFIG_DIR, env } from './lib/env.ts';
-import { loadSkills, normSkill } from './lib/skills.ts';
+import { env } from './lib/env.ts';
+import { loadDict, normSkill } from './lib/skills.ts';
 import { loadAll } from './lib/vacancy.ts';
 import { freshnessDays } from './lib/freshness.ts';
 import { needsMarketFields } from './lib/market.ts';
@@ -31,7 +31,7 @@ const onlyPaths = args.includes('--paths');
 const withStale = args.includes('--stale') || args.includes('--all');
 
 if (args.includes('--upgrade')) {
-  const resp = loadSkills(path.join(CONFIG_DIR, 'responsibilities.yaml'));
+  const resp = loadDict('responsibilities.yaml');
   const rawResp = (v: { data: any }) => (v.data.resume_match?.responsibilities ?? []).some((r: string) => !normSkill(r, resp).known);
   const up = loadAll()
     .filter((v) => v.data.scores && !(v.data.stop_flags ?? []).length && ((v.data.scoring_version ?? 0) < 3 || rawResp(v)))

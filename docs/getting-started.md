@@ -19,7 +19,7 @@ node ../looking-for-a-job/scripts/cli.ts init
 npm install
 ```
 
-Команда `init` создаст `package.json`, `.gitignore`, `.env`, стартовые `config/`, шаблоны `profile/*.example.md` и скопирует `AGENTS.md` + `playbooks/`. Все дальнейшие шаги выполняются внутри `my-job-search`. После обновления движка запускайте `npm run sync`.
+Команда `init` создаст `package.json`, `.gitignore`, `.env`, папку `config/` для локальных переопределений (дефолтные конфиги и словари берутся из `node_modules/looking-for-a-job/config/`, словари можно дополнять поверх), шаблоны `profile/*.example.md` и скопирует `AGENTS.md` (плейбуки и документация лежат в `node_modules/looking-for-a-job/`). Все дальнейшие шаги выполняются внутри `my-job-search`. После обновления движка запускайте `npm run sync`.
 
 ### Вариант Б: всё в одной папке (прямо в репозитории движка)
 

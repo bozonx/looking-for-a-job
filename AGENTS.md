@@ -2,7 +2,8 @@
 
 Система полуавтоматического поиска работы. Дизайн: `dev_docs/design.md`.
 Все скрипты — TypeScript, запускаются через `npm run …` (Node ≥ 23.6 исполняет `.ts` нативно).
-В отдельном проекте данных документация и код движка (`dev_docs/`, `docs/`, `scripts/`, `app/`) лежат в `node_modules/looking-for-a-job/`.
+В отдельном проекте данных документация, плейбуки и код движка (`dev_docs/`, `docs/`, `playbooks/`, `scripts/`, `app/`) лежат в `node_modules/looking-for-a-job/`.
+Файлы `config/*`: если файла нет в локальной папке `config/`, читай дефолт из `node_modules/looking-for-a-job/config/`; словари (`skills.yaml`, `responsibilities.yaml`, `domains.yaml`, `product-types.yaml`, `soft-requirements.yaml`) и `tech-dates.yaml` дополняют базу ядра поверх.
 
 ## Маршрутизация команд
 

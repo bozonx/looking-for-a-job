@@ -23,7 +23,7 @@ node ../looking-for-a-job/scripts/cli.ts init
 npm install
 ```
 
-Команда `init` создаст `package.json`, `.gitignore`, `.env`, стартовые `config/`, `profile/` и скопирует `AGENTS.md` и `playbooks/` для работы AI-агента. Все команды (`npm run collect`, `npm run score`, `npm run dev`, `npm run validate` и т.д.) запускаются прямо из папки `my-job-search`. При обновлении движка синхронизируйте инструкции агента командой `npm run sync`.
+Команда `init` создаст `package.json`, `.gitignore`, `.env`, пустую папку `config/` для локальных переопределений (дефолты и справочники берутся из `node_modules/looking-for-a-job/config/`), шаблоны `profile/` и скопирует `AGENTS.md` для работы AI-агента (плейбуки и документация движка берутся из `node_modules/looking-for-a-job/`). Все команды (`npm run collect`, `npm run score`, `npm run dev`, `npm run validate` и т.д.) запускаются прямо из папки `my-job-search`. При обновлении движка синхронизируйте `AGENTS.md` командой `npm run sync`.
 
 ## Адаптация под себя
 

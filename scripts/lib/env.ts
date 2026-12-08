@@ -13,6 +13,32 @@ export const CONFIG_DIR = fs.existsSync(path.join(ROOT, 'config'))
   ? path.join(ROOT, 'config')
   : path.join(ENGINE_ROOT, 'config');
 
+/**
+ * Путь к файлу конфига: сначала `config/<name>` в проекте данных, иначе дефолт из ядра.
+ * Позволяет держать в проекте данных только переопределённые файлы.
+ */
+export function resolveConfig(name: string, userRoot = ROOT, engineRoot = ENGINE_ROOT): string {
+  const userFile = path.join(userRoot, 'config', name);
+  if (fs.existsSync(userFile)) return userFile;
+  return path.join(engineRoot, 'config', name);
+}
+
+/**
+ * Слои конфига для слияния (база из ядра, затем локальное дополнение пользователя, если есть).
+ * Если запуск идёт из корня ядра — возвращает один слой.
+ */
+export function configLayers(name: string, userRoot = ROOT, engineRoot = ENGINE_ROOT): string[] {
+  const engineFile = path.join(engineRoot, 'config', name);
+  const userFile = path.join(userRoot, 'config', name);
+  if (path.resolve(userFile) === path.resolve(engineFile)) {
+    return fs.existsSync(engineFile) ? [engineFile] : [];
+  }
+  const files: string[] = [];
+  if (fs.existsSync(engineFile)) files.push(engineFile);
+  if (fs.existsSync(userFile)) files.push(userFile);
+  return files;
+}
+
 function num(name: string, def: number): number {
   const v = process.env[name];
   const n = v === undefined || v === '' ? def : Number(v);

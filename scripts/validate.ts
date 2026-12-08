@@ -2,9 +2,8 @@
 import path from 'node:path';
 import { listVacancyFiles, parseVacancy, resolveTargets } from './lib/vacancy.ts';
 import { ScoredVacancySchema, VacancySchema } from './lib/schema.ts';
-import { loadSkills, normSkill } from './lib/skills.ts';
+import { loadDict, loadSkills, normSkill } from './lib/skills.ts';
 import fs from 'node:fs';
-import { CONFIG_DIR } from './lib/env.ts';
 import { DATA_DIR } from './lib/env.ts';
 import { checkJournal } from './lib/journal.ts';
 
@@ -19,7 +18,7 @@ const unknownSkills = new Map<string, number>();
 let warned = 0;
 const vocabularies = Object.fromEntries([
   ['domain', 'domains.yaml'], ['product_type', 'product-types.yaml'], ['soft_requirements', 'soft-requirements.yaml'],
-].map(([field, file]) => [field!, loadSkills(path.join(CONFIG_DIR, file!))]));
+].map(([field, file]) => [field!, loadDict(file!)]));
 
 
 /**

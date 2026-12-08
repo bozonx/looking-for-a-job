@@ -1,10 +1,10 @@
 /** Анализ пробелов резюме и фактов (profile/resumes/<track>.md и profile/facts.md) относительно resume_match. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONFIG_DIR, PROFILE_DIR } from '../../../scripts/lib/env.ts';
+import { PROFILE_DIR } from '../../../scripts/lib/env.ts';
 import { loadCommonSkills } from '../../../scripts/lib/resume.ts';
 import { hasSpelling, resumeText, skillsInText } from '../../../scripts/lib/resumeskills.ts';
-import { loadSkills, normSkill } from '../../../scripts/lib/skills.ts';
+import { loadDict, loadSkills, normSkill } from '../../../scripts/lib/skills.ts';
 
 export interface ResumeAnalysis {
   missing: string[];
@@ -38,7 +38,7 @@ export function analyzeResumeMatch(
   if (!text) return null;
 
   const dict = loadSkills();
-  const respDict = loadSkills(path.join(CONFIG_DIR, 'responsibilities.yaml'));
+  const respDict = loadDict('responsibilities.yaml');
   const have = skillsInText(text, dict);
   const haveResp = skillsInText(text, respDict);
 

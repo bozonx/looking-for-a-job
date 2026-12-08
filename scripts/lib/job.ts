@@ -6,7 +6,7 @@ import { geoscreen, type GeoInput } from './geoscreen.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { CONFIG_DIR } from './env.ts';
+import { resolveConfig } from './env.ts';
 import { htmlToMarkdown } from './html.ts';
 import { applyMethodFromUrl } from './target.ts';
 import { safeExtId, type RawJob, type VacancyData } from './collect.ts';
@@ -118,7 +118,7 @@ export function makeJob(f: JobFields): RawJob {
 
 /** Секция config/sources.yaml (настройки провайдеров: ленты, компании ATS, запросы). */
 export function sourceConfig<T>(section: string): T | undefined {
-  const file = path.join(CONFIG_DIR, 'sources.yaml');
+  const file = resolveConfig('sources.yaml');
   if (!fs.existsSync(file)) return undefined;
   return (YAML.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>)?.[section] as T | undefined;
 }

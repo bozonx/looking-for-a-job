@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { CONFIG_DIR } from './env.ts';
+import { resolveConfig } from './env.ts';
 import { channelMethod, channelTarget, type Channel } from './channels.ts';
 
 /** Домены ATS (совпадение — сам домен или поддомен; подстрока не годится: cleverbridge.com ≠ lever). */
@@ -102,7 +102,7 @@ export function targetFromUrl(url: string | null | undefined, fallbackSource?: s
 
 let priority: string[] | null = null;
 export function loadPriority(): string[] {
-  priority ??= (YAML.parse(fs.readFileSync(path.join(CONFIG_DIR, 'apply-priority.yaml'), 'utf8')) as { priority: string[] }).priority;
+  priority ??= (YAML.parse(fs.readFileSync(resolveConfig('apply-priority.yaml'), 'utf8')) as { priority: string[] }).priority;
   return priority;
 }
 

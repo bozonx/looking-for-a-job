@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { CONFIG_DIR } from './env.ts';
+import { resolveConfig } from './env.ts';
 import { STOP_FLAGS } from './schema.ts';
 
 export interface Weights {
@@ -16,7 +16,7 @@ export interface Weights {
 }
 
 export function loadWeights(): Weights {
-  const W = YAML.parse(fs.readFileSync(path.join(CONFIG_DIR, 'weights.yaml'), 'utf8')) as Weights & { stop_flags?: unknown };
+  const W = YAML.parse(fs.readFileSync(resolveConfig('weights.yaml'), 'utf8')) as Weights & { stop_flags?: unknown };
   // стоп-флаги — единый список STOP_FLAGS в schema.ts; старый ключ в weights.yaml игнорируем
   delete W.stop_flags;
   return W;
@@ -29,7 +29,7 @@ export interface RegionGroup {
 export type Regions = Record<string, RegionGroup>;
 
 export function loadRegions(): Regions {
-  return (YAML.parse(fs.readFileSync(path.join(CONFIG_DIR, 'regions.yaml'), 'utf8')) as { groups: Regions }).groups;
+  return (YAML.parse(fs.readFileSync(resolveConfig('regions.yaml'), 'utf8')) as { groups: Regions }).groups;
 }
 
 /** Группа работодателя: русскоязычная команда > страна из списка > other; страна неизвестна → unknown. */
