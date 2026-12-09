@@ -250,6 +250,57 @@ export function anachronisms(job: JobBlock, dates: Record<string, number>): [str
   return out;
 }
 
+/**
+ * Проверяет последние два места работы резюме относительно трека из config/resume-tracks.yaml:
+ * - должность на последних двух местах совпадает с `places[company].title`;
+ * - на последних двух местах присутствует основной стек трека (`FE` для обычных мест,
+ *   `BE` для Full Stack, ключевые маркеры для `focus: ai` и `focus: automation`).
+ */
+export function checkTrackPlaces(jobs: JobBlock[], track: string, cfg: TracksConfig): string[] {
+  const tcfg = cfg.tracks[track];
+  if (!tcfg) return [];
+  const warns: string[] = [];
+  const recentCount = Math.min(2, cfg.jobs.length, jobs.length);
+  for (let i = 0; i < recentCount; i++) {
+    const company = cfg.jobs[i]!;
+    const place = tcfg.places[company];
+    const job = jobs[i]!;
+    if (!place) continue;
+    if (place.title && !job.heading.includes(place.title)) {
+      warns.push(`должность на ${company}: «${job.heading}», в треке — «${place.title}»`);
+    }
+    const body = `${job.heading}\n${job.text}`;
+    const has = (term: string) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(term)}(?![\\p{L}\\p{N}])`, 'iu').test(body);
+    if (place.focus === 'ai') {
+      if (!/\b(LLM|AI|LangGraph|RAG|Vercel AI SDK)\b/i.test(body)) {
+        warns.push(`на ${company} (focus: ai) не упомянут AI/LLM стек`);
+      }
+      continue;
+    }
+    if (place.focus === 'automation') {
+      if (!/\b(n8n|automation|automat\w*|workflow)\b/i.test(body)) {
+        warns.push(`на ${company} (focus: automation) не упомянут стек автоматизации (n8n / workflow)`);
+      }
+      continue;
+    }
+    const isFullstack = /full\s?stack/i.test(place.title);
+    for (const stackKey of place.stack ?? []) {
+      const s = cfg.stacks[stackKey];
+      if (!s) continue;
+      if (typeof s.FE === 'string') {
+        const base = s.FE.replace(/\.js$/i, '');
+        if (!has(s.FE) && !has(base)) {
+          warns.push(`на ${company} не найден основной фронтенд-стек трека (${s.FE})`);
+        }
+      }
+      if (isFullstack && typeof s.BE === 'string' && !has(s.BE) && !has('Node.js')) {
+        warns.push(`на ${company} не найден бэкенд-стек трека (${s.BE})`);
+      }
+    }
+  }
+  return warns;
+}
+
 // ---------- общие навыки (ATS)
 
 const COMMON_SKILLS_LABEL: Record<Lang, string> = {

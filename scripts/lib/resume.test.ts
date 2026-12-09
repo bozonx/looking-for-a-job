@@ -1,7 +1,7 @@
 /** Разбор резюме и профиля: `npm test`. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anachronisms, langSection, parseEducation, parseJobs, parseProjects, parseSoftSkills, projectRefs, resolveSoftSkills, softSkillRefs } from './resume.ts';
+import { anachronisms, checkTrackPlaces, langSection, parseEducation, parseJobs, parseProjects, parseSoftSkills, projectRefs, resolveSoftSkills, softSkillRefs, type TracksConfig } from './resume.ts';
 
 const BODY = `## Summary
 x
@@ -59,4 +59,82 @@ test('soft skills и образование по языку', () => {
     resolveSoftSkills(pool, 'ru', softSkillRefs(['adaptability', { id: 'ownership', text: 'Кастом' }]), 2),
     ['Adapt RU', 'Кастом'],
   );
+});
+
+test('проверка должностей и стека последних двух мест по треку', () => {
+  const cfg: TracksConfig = {
+    stacks: {
+      react: { FE: 'React', STATE: ['Redux Toolkit', 'Redux'], META: 'Next.js' },
+      vue: { FE: 'Vue.js', STATE: ['Pinia', 'Vuex'], META: 'Nuxt' },
+      nest: { BE: 'NestJS' },
+    },
+    jobs: ['Acme', 'Beta'],
+    tracks: {
+      react: {
+        title: 'Senior Frontend Engineer (React)',
+        projects: [],
+        places: {
+          Acme: { stack: ['react', 'nest'], title: 'Senior Frontend Engineer' },
+          Beta: { stack: ['react', 'nest'], title: 'Senior Frontend Developer' },
+        },
+      },
+      fullstack: {
+        title: 'Senior Full Stack Engineer',
+        projects: [],
+        places: {
+          Acme: { stack: ['react', 'nest'], title: 'Senior Full Stack Engineer' },
+          Beta: { stack: ['react', 'nest'], title: 'Senior Full Stack Developer' },
+        },
+      },
+      ai_engineer: {
+        title: 'Senior Software Engineer (AI)',
+        projects: [],
+        places: {
+          Acme: { stack: ['react', 'nest'], title: 'Senior AI Engineer', focus: 'ai' },
+          Beta: { stack: ['react', 'nest'], title: 'Senior Full Stack Engineer' },
+        },
+      },
+    },
+    title_variants: [],
+    limits: { bullets: [6, 5], min_bullets: [4, 3], projects: [2, 3], pages: 2 },
+  };
+
+  const goodReact = parseJobs(`## Experience
+### Acme — Senior Frontend Engineer
+2024 — Present
+Stack: React, TypeScript
+- Built UI.
+### Beta — Senior Frontend Developer
+2021 — 2024
+Stack: React, Next.js
+- Built SSR.
+`);
+  assert.deepEqual(checkTrackPlaces(goodReact, 'react', cfg), []);
+
+  const wrongStack = parseJobs(`## Experience
+### Acme — Senior Frontend Engineer
+2024 — Present
+Stack: Vue.js, Pinia
+- Built UI.
+### Beta — Software Engineer
+2021 — 2024
+Stack: React, TypeScript
+- Built app.
+`);
+  const warns = checkTrackPlaces(wrongStack, 'react', cfg);
+  assert.equal(warns.length, 2);
+  assert.match(warns[0]!, /основной фронтенд-стек.*React/);
+  assert.match(warns[1]!, /должность на Beta/);
+
+  const goodAi = parseJobs(`## Experience
+### Acme — Senior AI Engineer
+2024 — Present
+Stack: LangGraph, TypeScript, NestJS
+- Built RAG and AI agents.
+### Beta — Senior Full Stack Engineer
+2021 — 2024
+Stack: React, NestJS, PostgreSQL
+- Built microservices.
+`);
+  assert.deepEqual(checkTrackPlaces(goodAi, 'ai_engineer', cfg), []);
 });

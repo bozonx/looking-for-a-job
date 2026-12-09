@@ -18,7 +18,7 @@ import { loadAll } from './lib/vacancy.ts';
 import { loadDict, loadSkills, normSkill } from './lib/skills.ts';
 import { skillsInText } from './lib/resumeskills.ts';
 import {
-  PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, loadTechDates, parseJobs, anachronisms, loadCommonSkills,
+  PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, loadTechDates, parseJobs, anachronisms, checkTrackPlaces, loadCommonSkills,
 } from './lib/resume.ts';
 
 const arg = (n: string) => {
@@ -60,12 +60,8 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
   const abs = bullets.filter((b) => ABS_RE.test(b)).length;
   if (pct > abs) r.warns.push(`процентов в пунктах (${pct}) больше, чем абсолютных цифр (${abs}) — замени на мс/КБ/шт из facts.md`);
 
-  // должность последнего места — как в треке
-  const tcfg = track ? cfg.tracks[track] : null;
-  if (tcfg && jobs[0]) {
-    const want = tcfg.places[cfg.jobs[0]!]?.title;
-    if (want && !jobs[0].heading.includes(want)) r.warns.push(`должность на ${cfg.jobs[0]}: «${jobs[0].heading}», в треке — «${want}»`);
-  }
+  // должности и основной стек последних двух мест — как в треке
+  if (track) r.warns.push(...checkTrackPlaces(jobs, track, cfg));
 
   // проекты
   const all = readProjects();

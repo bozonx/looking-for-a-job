@@ -43,12 +43,12 @@ tracks:
       Gamma Tech: { stack: [vue, express], title: Senior Software Engineer }
       Delta Soft: { stack: [vue, express], title: Software Engineer }
   fullstack:
-    # React + Node/NestJS + TS + Redux; старые места — фронтенд, чтобы был виден опыт и фронта, и бэка.
+    # React + Node/NestJS + TS + Redux; последние 2 места — Full Stack, старые места — фронтенд.
     title: Senior Full Stack Engineer
     projects: [ai-toolkit, cli-helper, my-editor]
     places:
       Acme Inc: { stack: [react, nest], title: Senior Full Stack Engineer }
-      Beta Labs: { stack: [react, nest], title: Senior Software Engineer }
+      Beta Labs: { stack: [react, nest], title: Senior Full Stack Developer }
       Gamma Tech: { stack: [react, express], title: Senior Frontend Developer }
       Delta Soft: { stack: [react, express], title: Frontend Developer }
   ai_engineer:
