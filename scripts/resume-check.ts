@@ -11,7 +11,7 @@
  *   чем абсолютных цифр, должность последнего места не как в треке, required вакансии вне пула (вопрос пользователю).
  */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { DATA_DIR, ROOT } from './lib/env.ts';
 import { loadAll } from './lib/vacancy.ts';
@@ -120,13 +120,20 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
     }
   }
 
-  // страницы PDF рядом (для --file) или в data/generated/base/ (для --track/--tracks)
-  const pdfDir = track ? join(DATA_DIR, 'generated', 'base') : dirname(file);
+  // страницы PDF: рядом (для --file), в data/generated/base/ (для --track/--tracks и i18n/*)
+  const i18nMatch = !track ? basename(file).match(/^(.+)\.(ru|es|en)\.md$/) : null;
+  const isI18n = Boolean(i18nMatch && file.includes(`${join('resumes', 'i18n')}`));
+  const pdfDir = track || isI18n ? join(DATA_DIR, 'generated', 'base') : dirname(file);
   const fileBase = track ? resolveTrackKey(track, cfg).fileBase : null;
-  const pdf = existsSync(pdfDir)
-    ? readdirSync(pdfDir).find((f) => f.endsWith('.pdf') && (!fileBase || f.includes(`_${fileBase}_en.pdf`) || f.includes(`_${fileBase}_`)))
-    : undefined;
-  if (pdf) {
+  const pdfs = existsSync(pdfDir)
+    ? readdirSync(pdfDir).filter((f) => {
+      if (!f.endsWith('.pdf')) return false;
+      if (fileBase) return f.includes(`_${fileBase}_`);
+      if (isI18n && i18nMatch) return f.includes(`_${i18nMatch[1]}_${i18nMatch[2]}.pdf`);
+      return true;
+    })
+    : [];
+  for (const pdf of pdfs) {
     try {
       const info = execFileSync('pdfinfo', [join(pdfDir, pdf)], { encoding: 'utf8' });
       const pages = Number(info.match(/Pages:\s+(\d+)/)?.[1]);
