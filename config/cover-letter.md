@@ -6,11 +6,12 @@
 ## Источники данных
 
 - **Достижения, стек и цифры** — строго из собранного под эту вакансию резюме (`data/generated/<id>/resume.<lang>.md`),
-  при необходимости с уточнением деталей из `profile/facts.md` и `profile/projects.md`. Стек на местах работы и цифры
-  не должны противоречить отправленному резюме; приоритет — абсолютные величины (мс, с, КБ, штуки, часы), как в `facts.md`.
+  при необходимости с уточнением деталей из `profile/facts.md`, `profile/projects.md`, `profile/skills.md` и
+  `profile/soft-skills.md` (секции `proof:`). Стек на местах работы и цифры не должны противоречить отправленному резюме
+  (AI/LLM/агентный опыт — **строго только на последнем месте работы**); приоритет — абсолютные величины (мс, с, КБ, штуки, часы), как в `facts.md`.
 - **Формат работы, часовой пояс и overlap** — из `profile/about.md` и `profile/answers.md` («Working hours overlap»).
 - **Голос и личные оговорки** — из `profile/cover-letter.md`, если заполнены.
-- **Вакансия** — текст вакансии, `resume_match` (`required`, `keyword_spellings`, `domain`), `red_flags` и **`requirements_special`**.
+- **Вакансия** — текст вакансии, `resume_match` (`required`, `keyword_spellings`, `domain`), `red_flags`, `in_resume_negative` и **`requirements_special`**.
 
 ## Форма
 
@@ -21,14 +22,17 @@
 - Затем 1–2 достижения **с цифрами из резюме под эту вакансию** (не выдумывать и не округлять в свою пользу),
   словами вакансии (`resume_match.keyword_spellings`).
 - Одно предложение про формат: удалёнка, часовой пояс и overlap (из `about.md` / `answers.md`).
-- **Спецтребования (`requirements_special`)**: если в вакансии указаны `keyword`, `cover_letter` или `note` (кодовое слово,
-  конкретный вопрос работодателя, обязательная тема) — обязательно выполнить и естественно вплести в письмо.
+- **Спецтребования (`requirements_special`) и вопросы в тексте**: если в вакансии указаны `keyword`, `cover_letter` или `note`
+  (кодовое слово, конкретный вопрос работодателя, обязательная тема) — обязательно выполнить и естественно вплести в письмо.
+  Если в email-вакансии заданы открытые вопросы, отвечай на них по правилам `config/form-answers.md` (включая лестницу опоры: для смежных технологий — «смежный факт + мостик», не выдумывая опыт и не начиная с «No, I haven't used X»).
 - Конец — простое предложение созвониться, без «I look forward to hearing from you at your earliest convenience».
 
 ## Запрещено
 
 - Клише: passionate, rockstar, ninja, guru, «I believe I'd be a great fit», «perfect fit», «dynamic team»,
   «hit the ground running», «think outside the box», «synergy», «I am confident that…» в начале.
+- Шаблонные AI-зачины и пассивный залог: «In my previous role at X, I was responsible for…», «Throughout my career…»,
+  «I am thrilled/excited to apply…», «As a seasoned developer…» — пиши в активном залоге от первого лица («I migrated…», «I built…»).
 - Перечисление стека списком — это есть в резюме.
 - Переезд, гражданство, визы, зарплата, причины ухода с прошлой работы — не писать (если вакансия прямо не просит).
 - Опыт, технологии, цифры, которых нет в резюме / `facts.md` / `projects.md`, или стек, противоречащий `resume.<lang>.md`.

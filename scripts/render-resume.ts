@@ -5,6 +5,7 @@
  *
  *   npm run render-resume -- --track vue [--lang en|ru|es] [--projects my-editor,demo-app] [--out file.pdf] [--html]
  *   npm run render-resume -- --file data/generated/<id>/resume.en.md [--out …]
+ *   npm run render-resume -- --cover-letter data/generated/<id>/cover-letter.en.md [--out …]
  *   npm run render-resume -- --all            все треки × языки, для которых есть исходник
  *
  * Источник: en — profile/resumes/<track>.md; ru/es — profile/resumes/i18n/<track>.<lang>.md (переводит агент,
@@ -174,7 +175,7 @@ function photoDataUri(): string | null {
   return existsSync(f) ? `data:image/jpeg;base64,${readFileSync(f).toString('base64')}` : null;
 }
 
-function renderHtml(h: Header, lang: Lang, title: string, body: string, photo: string | null): string {
+function renderHtml(h: Header, lang: Lang, title: string, body: string, photo: string | null, letter = false): string {
   const name = lang === 'ru' ? h.nameNative : h.nameLatin;
   const langs = h.languages
     .map((l) => {
@@ -208,13 +209,16 @@ function renderHtml(h: Header, lang: Lang, title: string, body: string, photo: s
   ul { margin: 2pt 0 4pt; padding-left: 14pt; }
   li { margin: 1.5pt 0; }
   li, h3 + p { break-inside: avoid; }
+  body.letter { line-height: 1.48; }
+  body.letter header { margin-bottom: 14pt; border-bottom: 1px solid #ddd; padding-bottom: 8pt; }
+  body.letter p { margin: 0 0 8pt; }
 </style></head>
-<body>
+<body${letter ? ' class="letter"' : ''}>
 <header>
   ${photo ? `<img src="${photo}" alt="">` : ''}
   <div>
   <h1>${esc(name)}</h1>
-  <div class="role">${esc(title)}</div>
+  ${title ? `<div class="role">${esc(title)}</div>` : ''}
   <div class="contacts">${contacts}</div>
   ${langs ? `<div class="langs">${esc(langs)}</div>` : ''}
   </div>
@@ -298,11 +302,41 @@ function build(job: Job, header: Header, projects: Map<string, Project>, opts: {
   console.log(`✓ ${job.out}`);
 }
 
+function buildCoverLetter(src: string, lang: Lang, header: Header, opts: { title?: string; out?: string; htmlOnly: boolean }): void {
+  const { data, body } = splitFrontMatter(readFileSync(src, 'utf8'));
+  let title = opts.title ?? data.title ?? '';
+  if (!title) {
+    const appFile = join(dirname(src), 'application.md');
+    if (existsSync(appFile)) title = splitFrontMatter(readFileSync(appFile, 'utf8')).data.title ?? '';
+  }
+  const out = resolve(opts.out ?? src.replace(/\.md$/, '.pdf'));
+  const html = renderHtml(header, lang, title, stripComments(body).trim(), flag('photo') ? photoDataUri() : null, true);
+  mkdirSync(dirname(out), { recursive: true });
+  const htmlFile = out.replace(/\.pdf$/, '.html');
+  writeFileSync(htmlFile, html);
+  if (opts.htmlOnly) {
+    console.log(`✓ ${htmlFile}`);
+    return;
+  }
+  toPdf(htmlFile, out);
+  console.log(`✓ ${out}`);
+}
+
 function main(): void {
   const header = readHeader();
+  const htmlOnly = flag('html');
+  if (arg('cover-letter')) {
+    const src = resolve(arg('cover-letter')!);
+    if (!existsSync(src)) die(`нет файла ${src}`);
+    const fmLang = splitFrontMatter(readFileSync(src, 'utf8')).data.lang;
+    const fileLang = /\.([a-z]{2})\.md$/i.exec(src)?.[1];
+    const lang = (arg('lang') ?? fmLang ?? fileLang ?? 'en') as Lang;
+    if (!LANGS.includes(lang)) die(`язык ${lang} не поддерживается (${LANGS.join(', ')})`);
+    buildCoverLetter(src, lang, header, { title: arg('title'), out: arg('out'), htmlOnly });
+    return;
+  }
   const projects = readProjects();
   const fileSlug = header.nameLatin.replace(/\s+/g, '_');
-  const htmlOnly = flag('html');
   const projOverride = arg('projects')?.split(',').map((s) => s.trim()).filter(Boolean);
   const softOverride = arg('soft-skills')?.split(',').map((s) => s.trim()).filter(Boolean);
   const baseDir = join(DATA_DIR, 'generated', 'base');

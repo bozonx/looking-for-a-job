@@ -35,6 +35,7 @@ const SCRIPTS: Record<string, { file: string; preset?: string[] }> = {
   'browser:start': { file: 'browser.ts', preset: ['start'] },
   'apply-set': { file: 'apply-set.ts' },
   'apply-mark': { file: 'apply-mark.ts' },
+  'apply-check': { file: 'apply-check.ts' },
   'apply-targets': { file: 'apply-targets.ts' },
   channels: { file: 'channels.ts' },
   'migrate-scoring': { file: 'migrate-scoring.ts' },
