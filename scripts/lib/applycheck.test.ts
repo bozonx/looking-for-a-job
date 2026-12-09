@@ -49,7 +49,7 @@ I built a similar pipeline. · опора: прямой факт (JBS)
 Used Prisma in prod.
 
 ## Email
-To: jobs@acme.com · Subject: Senior Engineer — Ivan Kozyrin · Вложение: Ivan_Kozyrin_en.pdf
+To: jobs@acme.com · Subject: Senior Engineer - Ivan Kozyrin · Вложение: Ivan_Kozyrin_en.pdf
 Hi Acme team,
 `;
 
@@ -57,6 +57,78 @@ Hi Acme team,
   assert.deepEqual(r.errors, []);
   assert.equal(r.warns.length, 1);
   assert.match(r.warns[0]!, /Experience with Drizzle\?/);
+});
+
+test('checkCoverLetter: ловит Markdown, типографику, списки, канцелярит и зарплату', () => {
+  const letter = `Здравствуйте!
+
+1. **Опыт:** имею практический опыт работы с «React» — ускорил LCP 3.6 s → 1.4 s.
+- Сделал UI Kit на \`Storybook\`.
+Желаемый уровень ЗП: от 3500 USD.`;
+
+  const r = checkCoverLetter(letter);
+  assert.ok(r.warns.some((w) => w.includes('Markdown-разметка')));
+  assert.ok(r.warns.some((w) => w.includes('типографские кавычки')));
+  assert.ok(r.warns.some((w) => w.includes('тире')));
+  assert.ok(r.warns.some((w) => w.includes('юникод-стрелка')));
+  assert.ok(r.warns.some((w) => w.includes('нумерованный список')));
+  assert.ok(r.warns.some((w) => w.includes('точка/запятая в конце элемента списка')));
+  assert.ok(r.warns.some((w) => w.includes('Имею практический опыт')));
+  assert.ok(r.warns.some((w) => w.includes('желаемой зарплаты')));
+});
+
+test('checkApplication: проверяет ## Сообщение для telegram и игнорирует бэктики в служебных строках', () => {
+  const cleanApp = `---
+vacancy: test-tg-clean
+apply_method: telegram
+state: prepared
+---
+
+## Сообщение
+Куда: \`@recruiter\` (https://t.me/recruiter)
+Вложение: \`data/generated/test-tg-clean/Ivan_Kozyrin_ru.pdf\`
+
+Здравствуйте! Откликаюсь на позицию Frontend Developer.
+
+- 7 лет с React и TypeScript
+- Резюме приложил в PDF
+
+Буду рад обсудить задачи на созвоне.
+`;
+  const rClean = checkApplication(cleanApp);
+  assert.deepEqual(rClean.errors, []);
+  assert.deepEqual(rClean.warns, []);
+
+  const badApp = `---
+vacancy: test-tg-bad
+apply_method: telegram
+state: prepared
+---
+
+## Сообщение
+Куда: \`@recruiter\`
+
+1. **Резюме:** приложено.
+Желаемая ЗП: 3500 USD.
+`;
+  const rBad = checkApplication(badApp);
+  assert.deepEqual(rBad.errors, []);
+  assert.ok(rBad.warns.some((w) => w.includes('## Сообщение: Markdown-разметка')));
+  assert.ok(rBad.warns.some((w) => w.includes('## Сообщение: нумерованный список')));
+  assert.ok(rBad.warns.some((w) => w.includes('## Сообщение: упоминание желаемой зарплаты')));
+});
+
+test('checkApplication: ошибка при отсутствии ## Сообщение для apply_method: telegram', () => {
+  const app = `---
+vacancy: test-tg-missing
+apply_method: telegram
+state: prepared
+---
+
+## Поля
+`;
+  const r = checkApplication(app);
+  assert.ok(r.errors.some((e) => e.includes('## Сообщение')));
 });
 
 test('checkApplication: ошибка при отсутствии ## Email для apply_method: email', () => {
