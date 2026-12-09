@@ -8,6 +8,7 @@ const emit = defineEmits<{
   sort: [key: string, shift: boolean];
   /** null — снять отметку */
   mark: [ids: string[], status: 'selected' | null];
+  star: [id: string, starred: boolean];
 }>();
 
 const COLS = [['overall', 'overall'], ['profile', 'профиль'], ['date', 'дата'], ['company', 'Вакансия'], ['region', 'регион']] as const;
@@ -42,6 +43,7 @@ const langTitle = (v: Row) => (v.work_languages?.length ? `язык: ${v.vacancy
               @change="markAll(($event.target as HTMLInputElement).checked)"
             />
           </th>
+          <SortHeader k="starred" :sorts="sorts" hint="Сортировка по звёздочке" class="star-col" @sort="(a, b) => emit('sort', a, b)">★</SortHeader>
           <SortHeader v-for="[k, l] in COLS" :key="k" :k="k" :sorts="sorts" :hint="k === 'company' ? 'Сортировка по компании' : undefined" @sort="(a, b) => emit('sort', a, b)">{{ l }}</SortHeader>
           <th class="score-h">
             <SortHeader v-for="[k, l] in SCORE_COLS" :key="k" tag="span" :k="k" :sorts="sorts" :hint="k" @sort="(a, b) => emit('sort', a, b)">{{ l }}</SortHeader>
@@ -59,6 +61,9 @@ const langTitle = (v: Row) => (v.work_languages?.length ? `язык: ${v.vacancy
               @change="emit('mark', [v.id], ($event.target as HTMLInputElement).checked ? 'selected' : null)"
             />
           </td>
+          <td class="star-col" :title="v.starred ? 'Убрать звезду' : 'Пометить звездой'" @click.stop="emit('star', v.id, !v.starred)">
+            <span class="star-btn" :class="{ on: v.starred }">{{ v.starred ? '★' : '☆' }}</span>
+          </td>
           <td><span class="badge big" :class="tone(v.scores?.overall)">{{ v.scores?.overall ?? '…' }}</span></td>
           <td>{{ v.best_track ?? v.best_resume ?? '—' }}</td>
           <td class="col-date">
@@ -72,7 +77,7 @@ const langTitle = (v: Row) => (v.work_languages?.length ? `язык: ${v.vacancy
           </td>
           <td class="title">
             <div>
-              <span v-if="v.starred" class="star">★</span><span v-if="v.flagged" class="flag" title="Проблемная">⚑</span>
+              <span v-if="v.flagged" class="flag" title="Проблемная">⚑</span>
               <s v-if="v.possibly_closed" title="Возможно, закрыта">{{ v.title }}</s><template v-else>{{ v.title }}</template>
             </div>
             <div class="muted small">
@@ -95,7 +100,7 @@ const langTitle = (v: Row) => (v.work_languages?.length ? `язык: ${v.vacancy
             </template>
           </td>
         </tr>
-        <tr v-if="!rows.length"><td colspan="7" class="muted empty">Пусто</td></tr>
+        <tr v-if="!rows.length"><td colspan="8" class="muted empty">Пусто</td></tr>
       </tbody>
     </table>
   </div>

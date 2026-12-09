@@ -7,10 +7,15 @@ const ctx = { lastRun: 'r2', now: new Date('2026-11-17T12:00:00') };
 const row = (o: Record<string, any> = {}) => ({ id: 'x', title: 'Vue dev', company: 'Acme', status: null, scores: { overall: 70 }, stop_flags: [], ...o });
 const f = (o: Record<string, any> = {}) => ({ ...blankFilters(), ...o });
 
-test('закрытые скрыты по умолчанию и видны с «closed»', () => {
+test('закрытые и скрытые (dismissed) скрыты по умолчанию и видны при явном выборе', () => {
   assert.equal(matchRow(row({ possibly_closed: true }), f(), ctx), false);
   assert.equal(matchRow(row({ possibly_closed: true }), f({ statuses: ['closed'] }), ctx), true);
   assert.equal(matchRow(row(), f({ statuses: ['closed'] }), ctx), false);
+  assert.equal(matchRow(row({ status: 'dismissed' }), f(), ctx), false);
+  assert.equal(matchRow(row({ status: 'dismissed', possibly_closed: true }), f({ statuses: ['closed'] }), ctx), false);
+  assert.equal(matchRow(row({ status: 'dismissed' }), f({ statuses: ['dismissed'] }), ctx), true);
+  assert.equal(matchRow(row({ status: 'dismissed', possibly_closed: true }), f({ statuses: ['dismissed', 'closed'] }), ctx), true);
+  assert.equal(matchRow(row({ possibly_closed: true }), f({ statuses: ['dismissed', 'closed'] }), ctx), false);
 });
 
 test('регион и страна: null сопоставляется с NONE', () => {
@@ -54,9 +59,12 @@ test('normFilters: мусор → значения по умолчанию', () 
   assert.deepEqual(n.sorts, blankFilters().sorts);
 });
 
-test('сортировка: ★ сверху, пустые в конце; nextSorts', () => {
-  const r = sortRows([row({ id: 'a', scores: null }), row({ id: 'b' }), row({ id: 'c', starred: true, scores: { overall: 10 } })], [{ key: 'overall', dir: 'desc' }]);
-  assert.deepEqual(r.map((x) => x.id), ['c', 'b', 'a']);
+test('сортировка: строго по ключам, ★ как отдельный ключ, пустые в конце; nextSorts', () => {
+  const list = [row({ id: 'a', scores: null }), row({ id: 'b' }), row({ id: 'c', starred: true, scores: { overall: 10 } })];
+  const r = sortRows(list, [{ key: 'overall', dir: 'desc' }]);
+  assert.deepEqual(r.map((x) => x.id), ['b', 'c', 'a']);
+  const byStar = sortRows(list, [{ key: 'starred', dir: 'desc' }, { key: 'overall', dir: 'desc' }]);
+  assert.deepEqual(byStar.map((x) => x.id), ['c', 'b', 'a']);
   const s1 = nextSorts([{ key: 'overall', dir: 'desc' }], 'overall', false);
   assert.deepEqual(s1, [{ key: 'overall', dir: 'asc' }]);
   const s2 = nextSorts(s1, 'company', true);

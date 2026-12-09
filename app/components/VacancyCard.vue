@@ -118,6 +118,12 @@ const canManual = computed(() => !v.value?.status || v.value.status === 'selecte
         >📨 Откликнулся сам</button>
         <button :class="{ on: v.starred }" title="s — пометить избранным" @click="emit('patch', id, { starred: !v.starred })">★</button>
         <button :class="{ on: v.flagged }" title="f — скоринг/данные неверны, агент перепроверит" @click="emit('patch', id, { flagged: !v.flagged })">⚑ Проблемная</button>
+        <button
+          v-if="!v.status || v.status === 'selected' || v.status === 'dismissed'"
+          :class="{ on: v.status === 'dismissed' }"
+          title="x — скрыть (не подходит); повторный клик / u — вернуть"
+          @click="emit('patch', id, { status: v.status === 'dismissed' ? null : 'dismissed' })"
+        >{{ v.status === 'dismissed' ? '↩ Вернуть' : '✕ Скрыть' }}</button>
         <span v-if="v.status" class="status" :data-s="v.status" :title="`Статус вакансии: ${labelOf(STATUS_LABEL, v.status)}`">
           {{ labelOf(STATUS_LABEL, v.status) }}<template v-if="v.status === 'applied'"> · {{ v.applied_via === 'manual' ? 'сам' : 'агент' }}<template v-if="v.applied_at"> {{ String(v.applied_at).slice(0, 10) }}</template></template>
         </span>

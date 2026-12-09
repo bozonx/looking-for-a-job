@@ -19,7 +19,7 @@ async function restore(id: string) {
 const rejected = computed(() => items.value.filter(v => v.prefilter_reason));
 const system = computed(() => {
  const all = items.value.filter(v => !v.prefilter_reason);
- return `Очередь: ${all.filter(v => !v.scores && !v.possibly_closed && v.hire_from_ar !== 'no' && !v.stop_flags?.length).length} · Отсеяно: ${rejected.value.length} · Стоп-флаги: ${all.filter(v => v.stop_flags?.length).length}/${all.length} (${all.length ? Math.round(100 * all.filter(v => v.stop_flags?.length).length / all.length) : 0}%) · Без канала: ${all.filter(v => !v.apply_channels?.length).length} · Утечки (fit < 30): ${all.filter(v => v.scores?.fit && Object.values(v.scores.fit).every(x => typeof x === 'number' && x < 30)).length}`;
+ return `Очередь: ${all.filter(v => !v.scores && !v.possibly_closed && v.status !== 'dismissed' && v.hire_from_ar !== 'no' && !v.stop_flags?.length).length} · Отсеяно: ${rejected.value.length} · Стоп-флаги: ${all.filter(v => v.stop_flags?.length).length}/${all.length} (${all.length ? Math.round(100 * all.filter(v => v.stop_flags?.length).length / all.length) : 0}%) · Без канала: ${all.filter(v => !v.apply_channels?.length).length} · Утечки (fit < 30): ${all.filter(v => v.scores?.fit && Object.values(v.scores.fit).every(x => typeof x === 'number' && x < 30)).length}`;
 });
 const { views, activeId, filters, isModified, reset, commit, view } = useViews();
 const { q, searchAll, viewCounts, rows, outsideHits, current, currentRow, move } = useVacancyList({ items: computed(() => items.value.filter(v => !v.prefilter_reason)), lastRun, views, filters, activeId });
@@ -48,9 +48,10 @@ useHotkeys(() => {
     k: () => move(-1),
     ArrowUp: () => move(-1),
     a: () => id && !cur?.status && patch(id, { status: 'selected' }),
+    x: () => id && (!cur?.status || cur?.status === 'selected') && patch(id, { status: 'dismissed' }),
     f: () => id && patch(id, { flagged: !cur?.flagged }),
     s: () => id && patch(id, { starred: !cur?.starred }),
-    u: () => id && (cur?.status === 'selected' || manual) && patch(id, { status: null }),
+    u: () => id && (cur?.status === 'selected' || cur?.status === 'dismissed' || manual) && patch(id, { status: null }),
     m: () => id && (!cur?.status || cur?.status === 'selected') && patch(id, { status: 'applied' }),
     '/': () => (document.querySelector('#q') as HTMLInputElement | null)?.focus(),
   };
@@ -88,8 +89,8 @@ useHotkeys(() => {
         <div v-for="e in errors" :key="e.file">⚠ {{ e.file }}: {{ e.error }}</div>
       </div>
 
-      <VacancyTable v-if="!rejectedTab" :rows="rows" :current="current" :sorts="filters.sorts" :last-run="lastRun" @select="current = $event" @sort="onSort" @mark="onMark" />
-      <footer class="muted small">j/k — навигация · a — выбрать · m — откликнулся сам · u — снять выбор/ручной отклик · s — звезда · f — проблемная · / — поиск · Shift+клик по заголовку — доп. сортировка</footer>
+      <VacancyTable v-if="!rejectedTab" :rows="rows" :current="current" :sorts="filters.sorts" :last-run="lastRun" @select="current = $event" @sort="onSort" @mark="onMark" @star="(id, starred) => patch(id, { starred })" />
+      <footer class="muted small">j/k — навигация · a — выбрать · x — скрыть · m — откликнулся сам · u — снять выбор/скрытие/ручной отклик · s — звезда · f — проблемная · / — поиск · Shift+клик по заголовку — доп. сортировка</footer>
     </aside>
 
     <main class="detail">

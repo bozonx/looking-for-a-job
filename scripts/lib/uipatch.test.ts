@@ -9,6 +9,16 @@ test('selected ставится и снимается', () => {
   assert.equal((applyUiPatch({ status: 'selected' }, { status: null }) as any).status, null);
 });
 
+test('dismissed ставится из null/selected, снимается и не затирает статусы агента', () => {
+  assert.equal((applyUiPatch({ status: null }, { status: 'dismissed' }) as any).status, 'dismissed');
+  assert.equal((applyUiPatch({ status: 'selected' }, { status: 'dismissed' }) as any).status, 'dismissed');
+  assert.equal((applyUiPatch({ status: 'dismissed' }, { status: null }) as any).status, null);
+  assert.equal(typeof applyUiPatch({ status: 'dismissed' }, { status: 'selected' }), 'string');
+  for (const s of ['applied', 'needs_attention', 'apply_failed']) {
+    assert.equal(typeof applyUiPatch({ status: s }, { status: 'dismissed' }), 'string');
+  }
+});
+
 test('статусы агента не затираются', () => {
   for (const s of ['applied', 'needs_attention', 'apply_failed']) {
     assert.equal(typeof applyUiPatch({ status: s }, { status: 'selected' }), 'string');

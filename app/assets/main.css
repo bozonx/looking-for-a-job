@@ -55,6 +55,10 @@ th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--fg); }
 .check { width: 28px; text-align: center; }
 .check input { cursor: pointer; padding: 0; }
+.star-col { width: 28px; text-align: center; cursor: pointer; user-select: none; }
+.star-btn { color: var(--muted); opacity: 0.45; }
+.star-col:hover .star-btn { opacity: 1; }
+.star-btn.on { color: #e0a800; opacity: 1; }
 .badges { white-space: nowrap; }
 .badge { display: inline-block; min-width: 26px; text-align: center; padding: 0 5px; border-radius: 4px; font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 2px; }
 .badge.big { font-size: 14px; font-weight: 600; min-width: 36px; padding: 2px 6px; }
@@ -70,6 +74,7 @@ th.sortable:hover { color: var(--fg); }
 .status[data-s='selected'], .status[data-s='applied'] { color: var(--good); border-color: currentColor; }
 .flag { color: var(--bad); margin-right: 4px; }
 .status[data-s='needs_attention'], .status[data-s='apply_failed'] { color: var(--bad); border-color: currentColor; }
+.status[data-s='dismissed'] { color: var(--muted); border-color: currentColor; }
 .dot-new { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; }
 .date-line { display: flex; align-items: center; }
 .status-line { margin-top: 2px; }

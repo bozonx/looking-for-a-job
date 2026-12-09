@@ -14,7 +14,7 @@ const file = path.join(root, 'data/vacancies/test.md');
 
 test('чистка сохраняет все пользовательские решения и учитывает свежий дубль', () => {
   const old = { collected_at: '2020-01-01', status: null };
-  for (const patch of [{ status: 'selected' }, { status: 'applied' }, { status: 'needs_attention' }, { status: 'apply_failed' }, { starred: true }, { flagged: true }, { notes: 'важно' }])
+  for (const patch of [{ status: 'selected' }, { status: 'dismissed' }, { status: 'applied' }, { status: 'needs_attention' }, { status: 'apply_failed' }, { starred: true }, { flagged: true }, { notes: 'важно' }])
     assert.equal(isDisposable({ ...old, ...patch }, '2026-01-01'), false);
   assert.equal(isDisposable({ ...old, notes: '[агент 2020] текст', possibly_closed: true }, '2026-01-01'), true);
   assert.equal(isDisposable({ ...old, duplicates: [{ seen_at: '2026-01-01' }] }, '2026-01-01'), false);

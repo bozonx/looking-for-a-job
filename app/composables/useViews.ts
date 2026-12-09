@@ -18,6 +18,7 @@ const BUILTIN: [string, string, Partial<Filters>][] = [
   ['attention', 'Внимание', { statuses: ['needs_attention', 'apply_failed', 'closed'] }],
   ['starred', '★', { statuses: ['starred', 'closed'] }],
   ['flagged', '⚑ Проблемные', { statuses: ['flagged', 'closed'] }],
+  ['dismissed', 'Скрытые', { statuses: ['dismissed', 'closed'] }],
   ['closed', 'Закрытые', { statuses: ['closed'] }],
 ];
 const builtinViews = (): View[] =>

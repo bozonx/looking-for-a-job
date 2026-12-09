@@ -82,13 +82,13 @@ export function normFilters(raw: any): Filters {
 
 /**
  * Статусы и пометки (★, ⚑, заметка): выбранные значения объединяются через ИЛИ.
- * «закрытые» вместе с другими значениями — включить и закрытые; «закрытые» в одиночку — только закрытые.
- * Без «закрытых» закрытые скрыты.
+ * «закрытые» и «скрытые» (dismissed) по умолчанию не показываются, если не выбраны явно.
  */
 export function matchStatus(v: Row, sel: string[]): boolean {
   const rest = sel.filter((s) => s !== 'closed');
   const withClosed = rest.length < sel.length;
   if (v.possibly_closed && !withClosed) return false;
+  if (v.status === 'dismissed' && !rest.includes('dismissed')) return false;
   if (!rest.length) return !!v.possibly_closed || !withClosed;
   return (
     rest.includes(v.status ?? NONE) ||
@@ -165,6 +165,7 @@ export function matchQuery(v: Row, q: string): boolean {
 
 // ---- сортировка ----
 export const SORT_GET: Record<string, (v: Row) => string | number | null> = {
+  starred: (v) => (v.starred ? 1 : 0),
   overall: (v) => v.scores?.overall ?? null,
   date: (v) => v.posted_at ?? v.collected_at ?? null,
   company: (v) => v.company ?? null,
@@ -191,11 +192,9 @@ function cmp1(a: Row, b: Row, { key, dir }: SortKey): number {
   return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)));
 }
 
-/** ★ всегда сверху, дальше — по ключам сортировки. */
+/** Сортировка по выбранным ключам (без принудительного приоритета ★). */
 export function sortRows(list: Row[], sorts: SortKey[]): Row[] {
   return [...list].sort((a, b) => {
-    const st = Number(!!b.starred) - Number(!!a.starred);
-    if (st) return st;
     for (const k of sorts) {
       const c = cmp1(a, b, k);
       if (c) return c;

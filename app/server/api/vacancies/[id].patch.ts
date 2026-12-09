@@ -8,7 +8,7 @@ import { applyUiPatch } from '../../../../scripts/lib/uipatch.ts';
  */
 const Patch = z
   .object({
-    status: z.enum(['selected', 'applied']).nullable(),
+    status: z.enum(['selected', 'dismissed', 'applied']).nullable(),
     starred: z.boolean(),
     flagged: z.boolean(),
     notes: z.string(),

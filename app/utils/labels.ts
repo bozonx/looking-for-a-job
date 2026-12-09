@@ -9,6 +9,7 @@ export { OUTCOMES, ATTENTION_REASONS, EMPLOYMENT, REGIONS, STATUSES, STOP_FLAGS,
 
 export const STATUS_LABEL: Record<Status, string> = {
   selected: 'выбрана',
+  dismissed: 'скрыта',
   needs_attention: 'внимание',
   applied: 'отклик',
   apply_failed: 'ошибка',

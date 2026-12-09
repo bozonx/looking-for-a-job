@@ -1,12 +1,12 @@
 /**
  * Правила правок из UI (app/server/api/vacancies/[id].patch.ts).
- * UI ставит `selected`, снимает его, и отмечает ручной отклик (`applied` + `applied_via: manual`).
+ * UI ставит и снимает `selected`, `dismissed`, и отмечает ручной отклик (`applied` + `applied_via: manual`).
  * Результат отклика (`outcome`) — только у `applied` (и агентского, и ручного).
  * Статусы агента (applied через агента, needs_attention, apply_failed) из UI не меняются.
  */
 import type { Outcome } from './enums.ts';
 
-export type UiStatus = 'selected' | 'applied' | null;
+export type UiStatus = 'selected' | 'dismissed' | 'applied' | null;
 export interface UiPatch {
   status?: UiStatus;
   starred?: boolean;
@@ -29,8 +29,9 @@ export function applyUiPatch(cur: Record<string, any>, p: UiPatch, now = new Dat
   const from = cur.status ?? null;
   const manual = from === 'applied' && cur.applied_via === 'manual';
   if (p.status === 'selected' && from !== null) return `нельзя отметить на отклик: статус «${from}»`;
+  if (p.status === 'dismissed' && from !== null && from !== 'selected') return `нельзя скрыть: статус «${from}»`;
   if (p.status === 'applied' && from !== null && from !== 'selected') return `нельзя отметить отклик: статус «${from}»`;
-  if (p.status === null && from !== 'selected' && !manual) return `статус «${from}» ставит агент, из UI не снимается`;
+  if (p.status === null && from !== 'selected' && from !== 'dismissed' && !manual) return `статус «${from}» ставит агент, из UI не снимается`;
   d.status = p.status;
   if (p.status === 'applied') Object.assign(d, { applied_at: now, applied_via: 'manual', apply_log: null });
   if (manual) Object.assign(d, { applied_at: null, applied_via: null, outcome: null, outcome_at: null });

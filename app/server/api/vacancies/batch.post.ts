@@ -6,7 +6,7 @@ import { applyUiPatch } from '../../../../scripts/lib/uipatch.ts';
  * Каждая применяется по тем же правилам, что и PATCH /api/vacancies/:id; конфликты возвращаются списком.
  */
 const Body = z
-  .object({ ids: z.array(z.string()).min(1).max(2000), patch: z.object({ status: z.enum(['selected', 'applied']).nullable() }).strict() })
+  .object({ ids: z.array(z.string()).min(1).max(2000), patch: z.object({ status: z.enum(['selected', 'dismissed', 'applied']).nullable() }).strict() })
   .strict();
 
 export default defineEventHandler(async (event) => {

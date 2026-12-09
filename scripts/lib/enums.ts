@@ -7,7 +7,7 @@
 export const REGIONS = ['argentina', 'ru_speaking_team', 'ru_speaking', 'anglo', 'spanish', 'europe', 'uae', 'asia', 'other', 'unknown'] as const;
 export const TRACKS = ['vue', 'react', 'angular', 'fullstack', 'ai_engineer', 'automation'] as const;
 /** Решение по вакансии. Нет статуса (null) — решения нет: такие вакансии со временем удаляет cleanup. */
-export const STATUSES = ['selected', 'needs_attention', 'applied', 'apply_failed'] as const;
+export const STATUSES = ['selected', 'dismissed', 'needs_attention', 'applied', 'apply_failed'] as const;
 export const STOP_FLAGS = ['office_outside_ar', 'location_restricted', 'nationality_excluded', 'ru_corporate', 'inadequate', 'scam'] as const;
 export const EMPLOYMENT = ['full-time', 'contract', 'b2b', 'eor', 'unknown'] as const;
 /** Результат отклика (status: applied): что ответил работодатель. null — ещё ждём. Ставит пользователь в UI. */
