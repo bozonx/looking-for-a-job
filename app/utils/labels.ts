@@ -45,6 +45,7 @@ export const STOP_FLAG_LABEL: Record<StopFlag, string> = {
   office_outside_ar: 'офис вне AR',
   location_restricted: 'ограничение по локации',
   nationality_excluded: 'гражданство',
+  language_required: 'требуется другой язык',
   ru_corporate: 'RU-корпорация',
   inadequate: 'неадекватная',
   scam: 'скам',

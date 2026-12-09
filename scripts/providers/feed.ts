@@ -229,6 +229,24 @@ export function parseSalaryText(text: string): { min: number | null; max: number
   return null;
 }
 
+/** Метаданные со страницы Djinni вне JobPosting: допустимые страны кандидатов и обязательные языки. */
+export function extractDjinniMeta(html: string): { countries: string | null; languages: string[] } {
+  const locMatch = /<span[^>]*class="[^"]*\blocation-text\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(html);
+  const countries = locMatch ? stripTags(decodeEntities(locMatch[1]!)).trim() || null : null;
+
+  const languages: string[] = [];
+  const langBlock = /<h\d[^>]*>\s*Required languages\s*<\/h\d>([\s\S]*?)(?:<h\d\b|<\/section\b|<footer\b|$)/i.exec(html)?.[1];
+  if (langBlock) {
+    const rowRe = /<div[^>]*class="[^"]*\bdetail-rows__line\b[^"]*"[^>]*>[\s\S]*?<span[^>]*class="[^"]*\bdetail-rows__name\b[^"]*"[^>]*>([\s\S]*?)<\/span>[\s\S]*?<span[^>]*class="[^"]*\bdetail-rows__value\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi;
+    for (const m of langBlock.matchAll(rowRe)) {
+      const name = stripTags(decodeEntities(m[1]!)).trim();
+      const value = stripTags(decodeEntities(m[2]!)).trim();
+      if (name && value) languages.push(`${name}: ${value}`);
+    }
+  }
+  return { countries, languages };
+}
+
 export function feedProvider(cfg: FeedConfig): Provider {
   const name = cfg.name ?? cfg.id;
   const titleRe = cfg.title_regex ? new RegExp(cfg.title_regex, 'u') : null;
@@ -263,7 +281,8 @@ export function feedProvider(cfg: FeedConfig): Provider {
     job.build = async () => {
       const base = await short();
       try {
-        const jp = jobPosting(await fetchText(base.data.source_url!));
+        const html = await fetchText(base.data.source_url!);
+        const jp = jobPosting(html);
         if (!jp?.description) {
           warn(`${cfg.id}: на странице ${base.data.source_url} нет JobPosting с описанием — оставлено описание из ленты`);
           return base;
@@ -273,9 +292,21 @@ export function feedProvider(cfg: FeedConfig): Provider {
         const fixCompany = job.company === 'Unknown' && !!jp.company;
         let head = base.body.split('\n\n').slice(0, 2).join('\n\n');
         if (fixCompany) head = head.replace(/^(# .*) — Unknown$/m, `$1 — ${jp.company}`);
+
+        const djinniMeta = cfg.id === 'djinni' ? extractDjinniMeta(html) : null;
+        let location = base.data.location ?? jp.location;
+        if (djinniMeta?.countries) {
+          // Для Djinni «Countries where we consider candidates» точнее, чем addressRegion из JSON-LD
+          location = jp.remote ? `Remote; ${djinniMeta.countries}` : djinniMeta.countries;
+        }
+        const metaLines: string[] = [];
+        if (location) metaLines.push(`- **Location:** ${location}`);
+        if (djinniMeta?.languages.length) metaLines.push(`- **Required languages:** ${djinniMeta.languages.join(', ')}`);
+        const metaBlock = metaLines.length ? `${metaLines.join('\n')}\n\n` : '';
+
         return {
-          data: { ...base.data, ...(fixCompany ? { company: jp.company! } : {}), location: base.data.location ?? jp.location, employment: base.data.employment !== 'unknown' ? base.data.employment : jp.employment },
-          body: `${head}\n\n${jp.location ? `- **Location:** ${jp.location}\n\n` : ''}${htmlToMarkdown(jp.description)}\n`,
+          data: { ...base.data, ...(fixCompany ? { company: jp.company! } : {}), location, employment: base.data.employment !== 'unknown' ? base.data.employment : jp.employment },
+          body: `${head}\n\n${metaBlock}${htmlToMarkdown(jp.description)}\n`,
         };
       } catch (e) {
         warn(`${cfg.id}: полная страница не загрузилась (${(e as Error).message}) — оставлено описание из ленты`);

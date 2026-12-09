@@ -16,10 +16,11 @@ export interface JobPosting {
 }
 
 function place(p: any): string | null {
+  if (typeof p === 'string') return p.trim() || null;
   const a = p?.address;
-  if (!a) return typeof p?.name === 'string' ? p.name : null;
-  if (typeof a === 'string') return a;
-  return [a.addressLocality, a.addressRegion, a.addressCountry?.name ?? a.addressCountry].filter((x) => typeof x === 'string' && x).join(', ') || null;
+  if (!a) return typeof p?.name === 'string' ? p.name.trim() || null : null;
+  if (typeof a === 'string') return a.trim() || null;
+  return [a.addressLocality, a.addressRegion, a.addressCountry?.name ?? a.addressCountry].filter((x) => typeof x === 'string' && x.trim()).join(', ') || null;
 }
 
 export function jobPosting(html: string): JobPosting | null {
@@ -33,7 +34,7 @@ export function jobPosting(html: string): JobPosting | null {
     const nodes: any[] = [].concat(json?.['@graph'] ?? json);
     const jp = nodes.find((n) => [].concat(n?.['@type']).includes('JobPosting' as never));
     if (!jp) continue;
-    const locs = ([] as any[]).concat(jp.jobLocation ?? []).map(place).filter(Boolean) as string[];
+    const locs = [...new Set(([] as any[]).concat(jp.jobLocation ?? [], jp.applicantLocationRequirements ?? []).map(place).filter(Boolean) as string[])];
     const remote = String(jp.jobLocationType ?? '').toUpperCase().includes('TELECOMMUTE');
     // описание иногда HTML-экранировано (&lt;p&gt;)
     const desc = typeof jp.description === 'string' ? (/&lt;\w/.test(jp.description) ? jp.description.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&') : jp.description) : null;
