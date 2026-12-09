@@ -8,11 +8,6 @@
      Плейсхолдеры стека {FE} {STATE} {META} {BE} — подставляются по config/resume-tracks.yaml.
      ✔ — факт пользователя, ~ — черновик агента. Цифры — абсолютные и канонические. -->
 
-## Навыки
-- Основные (коммерческие): Vue.js, Nuxt, Pinia, React, Next.js, TypeScript, Node.js, NestJS, PostgreSQL, Docker, AWS
-- Учил, второстепенный опыт: Python, Kubernetes
-- Само собой разумеющееся: Git, REST, unit testing, Agile
-
 ## Acme Inc — Jan 2024 — Present
 Enterprise / B2B SaaS. Реальный стек: Vue, Pinia, NestJS, TypeScript, PostgreSQL, LangGraph
 

@@ -1,7 +1,7 @@
 /** Разбор резюме и профиля: `npm test`. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anachronisms, checkTrackPlaces, langSection, parseEducation, parseJobs, parseProjects, parseSoftSkills, projectRefs, resolveSoftSkills, softSkillRefs, type TracksConfig } from './resume.ts';
+import { anachronisms, checkTrackPlaces, injectCommonSkills, langSection, parseCommonSkills, parseEducation, parseJobs, parseProjects, parseSoftSkills, projectRefs, resolveSoftSkills, softSkillRefs, type TracksConfig } from './resume.ts';
 
 const BODY = `## Summary
 x
@@ -137,4 +137,36 @@ Stack: React, NestJS, PostgreSQL
 - Built microservices.
 `);
   assert.deepEqual(checkTrackPlaces(goodAi, 'ai_engineer', cfg), []);
+});
+
+test('общие навыки: parseCommonSkills (skills.md и legacy) и injectCommonSkills', () => {
+  const skillsMd = `# Навыки
+<!-- - Ignored -->
+## Общие (автоподстановка в PDF)
+### CI/CD
+- Git
+- Docker
+### Tools
+- npm / pnpm
+
+## Основные (коммерческие)
+- React, TypeScript
+`;
+  assert.deepEqual(parseCommonSkills(skillsMd), ['Git', 'Docker', 'npm / pnpm']);
+
+  const legacyMd = `## VCS
+- Git
+- GitHub
+`;
+  assert.deepEqual(parseCommonSkills(legacyMd), ['Git', 'GitHub']);
+
+  const resume = `## Skills
+- **Core:** React, Docker, pnpm
+
+## Experience
+`;
+  const injected = injectCommonSkills(resume, 'en', ['Git', 'Docker', 'npm / pnpm']);
+  assert.match(injected, /- \*\*Tools & Practices:\*\* Git\n/);
+  assert.doesNotMatch(injected, /Tools & Practices:.*Docker/);
+  assert.doesNotMatch(injected, /Tools & Practices:.*pnpm/);
 });

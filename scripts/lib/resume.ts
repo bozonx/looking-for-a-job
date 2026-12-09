@@ -301,7 +301,7 @@ export function checkTrackPlaces(jobs: JobBlock[], track: string, cfg: TracksCon
   return warns;
 }
 
-// ---------- общие навыки (ATS)
+// ---------- общие навыки (ATS) и пул навыков
 
 const COMMON_SKILLS_LABEL: Record<Lang, string> = {
   en: 'Tools & Practices',
@@ -309,17 +309,35 @@ const COMMON_SKILLS_LABEL: Record<Lang, string> = {
   es: 'Herramientas y prácticas',
 };
 
-/** Загружает список общих навыков из profile/common-skills.md (строки `- …`). */
-export function loadCommonSkills(): string[] {
-  const f = join(PROFILE, 'common-skills.md');
-  if (!existsSync(f)) return [];
-  const raw = stripComments(readFileSync(f, 'utf8'));
-  return raw
+/** Извлекает пункты `- …` из секции `## Общие…` / `## Common…` (profile/skills.md) или из всего файла (legacy common-skills.md). */
+export function parseCommonSkills(md: string): string[] {
+  const raw = stripComments(md);
+  const sec = raw.match(/^##\s+(?:Общие|Common)(?![\p{L}\p{N}])[^\n]*\n([\s\S]*?)(?=^##\s|$(?![\s\S]))/imu);
+  const body = sec ? sec[1]! : raw;
+  return body
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l.startsWith('- '))
     .map((l) => l.slice(2).trim())
     .filter(Boolean);
+}
+
+/** Загружает список общих навыков из profile/skills.md (секция «## Общие…») или legacy profile/common-skills.md. */
+export function loadCommonSkills(): string[] {
+  const skillsFile = join(PROFILE, 'skills.md');
+  if (existsSync(skillsFile)) return parseCommonSkills(readFileSync(skillsFile, 'utf8'));
+  const legacyFile = join(PROFILE, 'common-skills.md');
+  if (existsSync(legacyFile)) return parseCommonSkills(readFileSync(legacyFile, 'utf8'));
+  return [];
+}
+
+/** Текст полного пула навыков профиля (skills.md + facts.md + projects.md + legacy common-skills.md). */
+export function loadSkillsPoolText(): string {
+  return ['skills.md', 'facts.md', 'projects.md', 'common-skills.md']
+    .map((name) => join(PROFILE, name))
+    .filter((p) => existsSync(p))
+    .map((p) => readFileSync(p, 'utf8'))
+    .join('\n');
 }
 
 /** Добавляет общие навыки в конец секции Skills/Навыки/Habilidades без дублирования. */

@@ -33,7 +33,7 @@ export function skillsInText(text: string, dict: SkillDict): Set<string> {
   return found;
 }
 
-/** Текст базового резюме трека (+ общие навыки из common-skills.md, которые подставляет рендер) или null. */
+/** Текст базового резюме трека (+ общие навыки из skills.md / common-skills.md, которые подставляет рендер) или null. */
 export function resumeText(track: string): string | null {
   // имя файла трека — через дефис (ai_engineer → ai-engineer.md)
   for (const name of [track, track.replace(/_/g, '-')]) {
