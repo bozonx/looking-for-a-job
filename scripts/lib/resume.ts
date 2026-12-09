@@ -196,6 +196,20 @@ export interface TracksConfig {
 }
 
 export const loadTracks = (): TracksConfig => parseYaml(readFileSync(resolveConfig('resume-tracks.yaml'), 'utf8'));
+
+/**
+ * Разрешает имя трека или имя файла (например, `ai_engineer` или `ai-engineer`)
+ * в ключ из `config/resume-tracks.yaml` и базовое имя файла (без `.md`).
+ */
+export function resolveTrackKey(trackOrFile: string, cfg: TracksConfig): { key: string | null; fileBase: string } {
+  if (cfg.tracks[trackOrFile]) return { key: trackOrFile, fileBase: cfg.tracks[trackOrFile]!.file ?? trackOrFile };
+  for (const [key, t] of Object.entries(cfg.tracks)) {
+    if ((t.file ?? key) === trackOrFile || key.replace(/_/g, '-') === trackOrFile) {
+      return { key, fileBase: t.file ?? key };
+    }
+  }
+  return { key: null, fileBase: trackOrFile };
+}
 export const loadTechDates = (): Record<string, number> => {
   const merged: Record<string, number> = {};
   for (const file of configLayers('tech-dates.yaml')) {
@@ -250,18 +264,37 @@ export function anachronisms(job: JobBlock, dates: Record<string, number>): [str
   return out;
 }
 
+const AI_EXPERIENCE_RE = /\b(LLM|LLMs|LangGraph|LangChain|RAG|Vercel AI SDK|AI agents?|multi-agent|MCP|OpenAI|Anthropic|Gemini|Ollama|OpenWebUI|LangSmith|Langfuse|Claude Code|Cursor|Codex|Voice AI|pgvector)\b/i;
+
 /**
- * Проверяет последние два места работы резюме относительно трека из config/resume-tracks.yaml:
- * - должность на последних двух местах совпадает с `places[company].title`;
+ * Проверяет, что AI/LLM-опыт указан только на последнем месте работы (jobs[0]),
+ * а не «утек» на более ранние компании.
+ */
+export function checkAiPlacement(jobs: JobBlock[]): string[] {
+  const warns: string[] = [];
+  for (const j of jobs.slice(1)) {
+    const body = `${j.heading}\n${j.text}`;
+    const m = body.match(AI_EXPERIENCE_RE);
+    if (m) {
+      warns.push(`«${j.heading}»: AI/LLM («${m[0]}») указан не на последнем месте работы — перенеси AI-опыт на последнее место`);
+    }
+  }
+  return warns;
+}
+
+/**
+ * Проверяет места работы резюме относительно трека из config/resume-tracks.yaml:
+ * - должность на всех местах из `cfg.jobs` совпадает с `places[company].title` (синонимы роли по убыванию релевантности);
  * - на последних двух местах присутствует основной стек трека (`FE` для обычных мест,
  *   `BE` для Full Stack, ключевые маркеры для `focus: ai` и `focus: automation`).
  */
 export function checkTrackPlaces(jobs: JobBlock[], track: string, cfg: TracksConfig): string[] {
-  const tcfg = cfg.tracks[track];
+  const { key } = resolveTrackKey(track, cfg);
+  const tcfg = key ? cfg.tracks[key] : undefined;
   if (!tcfg) return [];
   const warns: string[] = [];
-  const recentCount = Math.min(2, cfg.jobs.length, jobs.length);
-  for (let i = 0; i < recentCount; i++) {
+  const count = Math.min(cfg.jobs.length, jobs.length);
+  for (let i = 0; i < count; i++) {
     const company = cfg.jobs[i]!;
     const place = tcfg.places[company];
     const job = jobs[i]!;
@@ -269,6 +302,7 @@ export function checkTrackPlaces(jobs: JobBlock[], track: string, cfg: TracksCon
     if (place.title && !job.heading.includes(place.title)) {
       warns.push(`должность на ${company}: «${job.heading}», в треке — «${place.title}»`);
     }
+    if (i >= 2) continue;
     const body = `${job.heading}\n${job.text}`;
     const has = (term: string) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(term)}(?![\\p{L}\\p{N}])`, 'iu').test(body);
     if (place.focus === 'ai') {

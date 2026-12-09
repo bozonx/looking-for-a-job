@@ -1,7 +1,7 @@
 /** Разбор резюме и профиля: `npm test`. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anachronisms, checkTrackPlaces, injectCommonSkills, langSection, parseCommonSkills, parseEducation, parseJobs, parseProjects, parseSoftSkills, projectRefs, resolveSoftSkills, softSkillRefs, type TracksConfig } from './resume.ts';
+import { anachronisms, checkAiPlacement, checkTrackPlaces, injectCommonSkills, langSection, parseCommonSkills, parseEducation, parseJobs, parseProjects, parseSoftSkills, projectRefs, resolveSoftSkills, resolveTrackKey, softSkillRefs, type TracksConfig } from './resume.ts';
 
 const BODY = `## Summary
 x
@@ -169,4 +169,47 @@ test('общие навыки: parseCommonSkills (skills.md и legacy) и inject
   assert.match(injected, /- \*\*Tools & Practices:\*\* Git\n/);
   assert.doesNotMatch(injected, /Tools & Practices:.*Docker/);
   assert.doesNotMatch(injected, /Tools & Practices:.*pnpm/);
+});
+
+test('resolveTrackKey и проверка AI-опыта только на последнем месте (checkAiPlacement)', () => {
+  const cfg: TracksConfig = {
+    stacks: {},
+    jobs: ['JBS', 'ContentX', 'Shutterfly'],
+    tracks: {
+      ai_engineer: {
+        file: 'ai-engineer',
+        title: 'Senior Software Engineer (AI)',
+        projects: [],
+        places: {
+          JBS: { stack: [], title: 'Senior AI Engineer', focus: 'ai' },
+          ContentX: { stack: [], title: 'Senior Software Engineer (Platform & APIs)' },
+          Shutterfly: { stack: [], title: 'Senior Software Engineer' },
+        },
+      },
+    },
+    title_variants: [],
+    limits: { bullets: [6, 5, 4], min_bullets: [4, 3, 2], projects: [2, 3], pages: 2 },
+  };
+  assert.deepEqual(resolveTrackKey('ai_engineer', cfg), { key: 'ai_engineer', fileBase: 'ai-engineer' });
+  assert.deepEqual(resolveTrackKey('ai-engineer', cfg), { key: 'ai_engineer', fileBase: 'ai-engineer' });
+  assert.deepEqual(resolveTrackKey('unknown', cfg), { key: null, fileBase: 'unknown' });
+
+  const jobs = parseJobs(`## Experience
+### JBS — Senior AI Engineer
+2024 — Present
+- Built LangGraph AI agents and RAG.
+### ContentX — Senior Software Engineer (Platform & APIs)
+2021 — 2024
+- Built LLM integration with OpenAI.
+### Shutterfly — Frontend Developer
+2018 — 2021
+- Built UI.
+`);
+  const aiWarns = checkAiPlacement(jobs);
+  assert.equal(aiWarns.length, 1);
+  assert.match(aiWarns[0]!, /ContentX.*LLM/);
+
+  const placeWarns = checkTrackPlaces(jobs, 'ai-engineer', cfg);
+  assert.equal(placeWarns.length, 1);
+  assert.match(placeWarns[0]!, /должность на Shutterfly/);
 });

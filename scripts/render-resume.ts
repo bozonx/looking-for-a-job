@@ -26,7 +26,7 @@ const RESUMES = join(PROFILE, 'resumes');
 import {
   PROFILE, LANGS, type Lang, type Project, type SoftSkillRef, splitFrontMatter, stripComments, readProjects, projectRefs,
   loadCommonSkills, injectCommonSkills,
-  softSkillRefs, readSoftSkills, readEducation, loadTracks,
+  softSkillRefs, readSoftSkills, readEducation, loadTracks, resolveTrackKey,
 } from './lib/resume.ts';
 export { splitFrontMatter };
 
@@ -261,7 +261,8 @@ interface Job {
 }
 
 function trackSource(track: string, lang: Lang): string {
-  return lang === 'en' ? join(RESUMES, `${track}.md`) : join(RESUMES, 'i18n', `${track}.${lang}.md`);
+  const { fileBase } = resolveTrackKey(track, loadTracks());
+  return lang === 'en' ? join(RESUMES, `${fileBase}.md`) : join(RESUMES, 'i18n', `${fileBase}.${lang}.md`);
 }
 
 function build(job: Job, header: Header, projects: Map<string, Project>, opts: { projects?: string[]; softSkills?: string[]; htmlOnly: boolean }): void {
@@ -272,7 +273,9 @@ function build(job: Job, header: Header, projects: Map<string, Project>, opts: {
   }
   const title = data.title ?? die(`${job.src}: нет title во front matter`);
   const refs = opts.projects ? opts.projects.map((id) => ({ id })) : projectRefs(data.projects);
-  const trackSoft = job.track ? loadTracks().tracks[job.track]?.soft_skills : undefined;
+  const cfg = loadTracks();
+  const trackKey = job.track ? resolveTrackKey(job.track, cfg).key : null;
+  const trackSoft = trackKey ? cfg.tracks[trackKey]?.soft_skills : undefined;
   const softRefs = opts.softSkills
     ? opts.softSkills.map((id) => ({ id }))
     : data.soft_skills
@@ -321,14 +324,15 @@ function main(): void {
     if (!LANGS.includes(lang)) die(`язык ${lang} не поддерживается (${LANGS.join(', ')})`);
     jobs.push({ src, lang, track: null, out: resolve(arg('out') ?? join(dirname(src), `${fileSlug}_${lang}.pdf`)) });
   } else {
-    const track = arg('track') ?? die('usage: npm run render-resume -- --track <трек> [--lang en|ru|es] | --file <md> | --all');
+    const trackArg = arg('track') ?? die('usage: npm run render-resume -- --track <трек> [--lang en|ru|es] | --file <md> | --all');
+    const { fileBase } = resolveTrackKey(trackArg, loadTracks());
     const lang = (arg('lang') ?? 'en') as Lang;
     if (!LANGS.includes(lang)) die(`язык ${lang} не поддерживается (${LANGS.join(', ')})`);
-    const src = trackSource(track, lang);
+    const src = trackSource(trackArg, lang);
     if (!existsSync(src)) {
-      die(lang === 'en' ? `нет ${src}` : `нет перевода ${src} — попроси агента «переведи резюме ${track} на ${lang}» (playbooks/tailor.md)`);
+      die(lang === 'en' ? `нет ${src}` : `нет перевода ${src} — попроси агента «переведи резюме ${fileBase} на ${lang}» (playbooks/tailor.md)`);
     }
-    jobs.push({ src, lang, track, out: resolve(arg('out') ?? join(baseDir, `${fileSlug}_${track}_${lang}.pdf`)) });
+    jobs.push({ src, lang, track: trackArg, out: resolve(arg('out') ?? join(baseDir, `${fileSlug}_${fileBase}_${lang}.pdf`)) });
   }
 
   if (!jobs.length) die('нечего собирать');

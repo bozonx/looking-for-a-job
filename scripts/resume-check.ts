@@ -13,12 +13,12 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT } from './lib/env.ts';
+import { DATA_DIR, ROOT } from './lib/env.ts';
 import { loadAll } from './lib/vacancy.ts';
 import { loadDict, loadSkills, normSkill } from './lib/skills.ts';
 import { skillsInText } from './lib/resumeskills.ts';
 import {
-  PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, loadTechDates, parseJobs, anachronisms, checkTrackPlaces, loadCommonSkills, loadSkillsPoolText,
+  PROFILE, splitFrontMatter, stripComments, readProjects, projectRefs, softSkillRefs, readSoftSkillsPool, loadTracks, resolveTrackKey, loadTechDates, parseJobs, anachronisms, checkTrackPlaces, checkAiPlacement, loadCommonSkills, loadSkillsPoolText,
 } from './lib/resume.ts';
 
 const arg = (n: string) => {
@@ -60,8 +60,9 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
   const abs = bullets.filter((b) => ABS_RE.test(b)).length;
   if (pct > abs) r.warns.push(`процентов в пунктах (${pct}) больше, чем абсолютных цифр (${abs}) — замени на мс/КБ/шт из facts.md`);
 
-  // должности и основной стек последних двух мест — как в треке
+  // должности и основной стек по треку; AI-опыт только на последнем месте
   if (track) r.warns.push(...checkTrackPlaces(jobs, track, cfg));
+  r.warns.push(...checkAiPlacement(jobs));
 
   // проекты
   const all = readProjects();
@@ -119,12 +120,15 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
     }
   }
 
-  // страницы PDF рядом (если уже собран)
-  const dir = dirname(file);
-  const pdf = readdirSync(dir).find((f) => f.endsWith('.pdf') && (!track || f.includes(`_${track}_`)));
+  // страницы PDF рядом (для --file) или в data/generated/base/ (для --track/--tracks)
+  const pdfDir = track ? join(DATA_DIR, 'generated', 'base') : dirname(file);
+  const fileBase = track ? resolveTrackKey(track, cfg).fileBase : null;
+  const pdf = existsSync(pdfDir)
+    ? readdirSync(pdfDir).find((f) => f.endsWith('.pdf') && (!fileBase || f.includes(`_${fileBase}_en.pdf`) || f.includes(`_${fileBase}_`)))
+    : undefined;
   if (pdf) {
     try {
-      const info = execFileSync('pdfinfo', [join(dir, pdf)], { encoding: 'utf8' });
+      const info = execFileSync('pdfinfo', [join(pdfDir, pdf)], { encoding: 'utf8' });
       const pages = Number(info.match(/Pages:\s+(\d+)/)?.[1]);
       if (pages > cfg.limits.pages) r.warns.push(`${pdf}: ${pages} стр., лимит ${cfg.limits.pages}`);
     } catch {}
@@ -135,10 +139,12 @@ function checkFile(file: string, track: string | null, vacancyId: string | null)
 function main(): void {
   const cfg = loadTracks();
   const targets: { file: string; track: string | null }[] = [];
-  const trackFile = (t: string) => join(PROFILE, 'resumes', `${cfg.tracks[t]?.file ?? t}.md`);
+  const trackFile = (t: string) => join(PROFILE, 'resumes', `${resolveTrackKey(t, cfg).fileBase}.md`);
   if (flag('tracks')) for (const t of Object.keys(cfg.tracks)) targets.push({ file: trackFile(t), track: t });
-  else if (arg('track')) targets.push({ file: trackFile(arg('track')!), track: arg('track')! });
-  else if (arg('file')) targets.push({ file: resolve(arg('file')!), track: null });
+  else if (arg('track')) {
+    const resolved = resolveTrackKey(arg('track')!, cfg);
+    targets.push({ file: trackFile(arg('track')!), track: resolved.key ?? arg('track')! });
+  } else if (arg('file')) targets.push({ file: resolve(arg('file')!), track: null });
   else {
     console.error('usage: npm run resume-check -- --track <трек> | --tracks | --file <md> [--vacancy <id>]');
     process.exit(2);
