@@ -85,3 +85,19 @@ test('границы scam/fit и отсутствие оценок', () => {
   assert.equal(computeOverall(W, {}, []).overall, 0);
   assert.deepEqual(computeOverall(W, {}, ['scam', 'scam']).flags, ['scam']);
 });
+
+test('penalties.red_flags: штраф за live coding interview (один раз за правило, не ниже 0)', () => {
+  const weights: Weights = {
+    ...W,
+    penalties: {
+      red_flags: [
+        { match: '(live[- ]?cod|лайв[- ]?код|whiteboard)', points: 15, label: 'live_coding' },
+      ],
+    },
+  };
+  assert.equal(computeOverall(weights, base(), [], 'senior', ['Нет вилки']).overall, 89);
+  assert.equal(computeOverall(weights, base(), [], 'senior', ['Live coding interview']).overall, 74);
+  assert.equal(computeOverall(weights, base(), [], 'senior', ['Лайв-кодинг', 'whiteboard']).overall, 74);
+  assert.equal(computeOverall(weights, base({ fit: fit({ fullstack: 20 }) }), [], 'senior', ['Live coding']).overall, 20);
+  assert.equal(computeOverall({ ...weights, penalties: { red_flags: [{ match: 'live', points: 200 }] } }, base(), [], 'senior', ['live coding']).overall, 0);
+});

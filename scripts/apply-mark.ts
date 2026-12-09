@@ -2,7 +2,7 @@
  * Фиксация результата отклика (dev_docs/apply-plan.md §6, шаг 6): статус вакансии + application.md + лог прогона.
  * `npm run apply-mark -- <id> <действие> [текст]`
  *
- *   applied                         status: applied, applied_at, apply_log; application.md → submitted
+ *   applied [--no-resume]           status: applied, applied_at, apply_log, resume_uploaded; application.md → submitted
  *   skip      <причина>             статус не меняется; application.md → skipped; причина в лог
  *   closed    [причина]             possibly_closed: true, alive_checked_at; application.md → skipped; причина в лог
  *   not-fit   <причина>             статус не меняется; причина дописывается в notes; application.md → skipped
@@ -26,7 +26,8 @@ const [file] = resolveTargets([id]);
 const { data: d, body } = parseVacancy(file!);
 const now = new Date().toISOString();
 const time = now.slice(11, 16);
-let text = restArgs.join(' ').trim();
+const noResume = restArgs.includes('--no-resume');
+let text = restArgs.filter((a) => a !== '--no-resume').join(' ').trim();
 let line = '';
 const logFile = `data/runs/${now.slice(0, 10)}-apply.md`;
 
@@ -36,9 +37,11 @@ switch (action) {
     d.applied_at = now;
     d.apply_log = logFile;
     d.applied_via = 'agent';
+    d.resume_uploaded = !noResume;
     d.attention_reason = null;
     d.attention_details = null;
-    setApplicationFields(d.id, { state: 'submitted', submitted_at: now });
+    setApplicationFields(d.id, { state: 'submitted', submitted_at: now, resume_uploaded: !noResume });
+    if (noResume && !/без\s+(загрузки|pdf)/iu.test(text)) text = [text, '(без загрузки PDF)'].filter(Boolean).join(' ');
     line = `отправлено`;
     break;
   case 'skip':

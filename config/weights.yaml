@@ -33,3 +33,10 @@ scam_legitimacy_below: 30                                        # автома�
 seniority_cap:
   levels: [junior]
   cap: 35
+
+# Штрафы к итоговому overall по red_flags (вычитаются после взвешенного среднего, не ниже 0).
+penalties:
+  red_flags:
+    - match: "(live[- ]?cod|лайв[- ]?код|pair[- ]?program.*interview|algorithmic.*interview|whiteboard)"
+      points: 15
+      label: live_coding

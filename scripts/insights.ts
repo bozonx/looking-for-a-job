@@ -216,10 +216,11 @@ if (unknownResp.size)
 {
   const applied = all.filter((v) => v.data.status === 'applied');
   const versions = resumeVersions(backupsDir(DATA_DIR));
-  const byTrack = new Map<string, Funnel>(), byVer = new Map<string, Funnel>(), total = emptyFunnel();
+  const byTrack = new Map<string, Funnel>(), byVer = new Map<string, Funnel>(), byResume = new Map<string, Funnel>(), total = emptyFunnel();
   for (const v of applied) {
     const t = String(v.data.best_resume ?? '—'), ver = versionOf(v.data.applied_at, versions);
-    for (const [m, k] of [[byTrack, t], [byVer, ver]] as const) {
+    const resKey = v.data.resume_uploaded === true ? 'с PDF' : v.data.resume_uploaded === false ? 'без PDF' : 'не указано';
+    for (const [m, k] of [[byTrack, t], [byVer, ver], [byResume, resKey]] as const) {
       if (!m.has(k)) m.set(k, emptyFunnel());
       addToFunnel(m.get(k)!, v.data, today());
     }
@@ -239,6 +240,7 @@ if (unknownResp.size)
       '',
       ...head('трек'), ...[...byTrack].map(([k, f]) => row(k, f)), row('**всего**', total), '',
       ...head('заготовки'), ...[...byVer].sort().map(([k, f]) => row(k, f)), '',
+      ...(byResume.has('без PDF') ? [...head('загрузка PDF'), ...[...byResume].map(([k, f]) => row(k, f)), ''] : []),
     );
 }
 

@@ -80,9 +80,10 @@
 
 ### 3. Пакет (`data/generated/<id>/`)
 
-1. Резюме: всегда `playbooks/tailor.md` §3 → `resume.<lang>.md` + `tailor.md`, проверка `npm run resume-check -- --file …`,
+1. Резюме: `playbooks/tailor.md` §3 → `resume.<lang>.md` + `tailor.md`, проверка `npm run resume-check -- --file …`,
    PDF — `npm run render-resume -- --file …`. Базовый PDF `data/generated/base/…` — только если пользователь так сказал.
    Вопросы из `resume-check` («нет в профиле») — в общий список вопросов шага 2.5 и в `profile/questions.md`.
+   **Исключение:** если на шаге 2 видно, что в форме нет ни загрузки файла резюме, ни поля для ссылки на CV/резюме (только LinkedIn/профиль площадки), PDF можно не собирать — в `application.md` ставь `resume: null` и `resume_uploaded: false`, а при фиксации передавай `--no-resume`.
 2. Письмо — если нужно (`config/cover-letter.md`, «Когда писать»): `cover-letter.<lang>.md`. Пиши строго после
    резюме (шаг 3.1): достижения, стек и цифры должны совпадать с `resume.<lang>.md`, формат работы — из `about.md`/`answers.md`;
    обязательно проверь `requirements_special` вакансии (`keyword`, `cover_letter`, `note`) и сверь письмо по чеклисту
@@ -102,7 +103,7 @@
 
 1. Вкладка с формой (`open` заново, если закрыта); `snapshot` — ref обновить.
 2. `fill-plan.json` из таблицы «Поля» → `fill-many`. Согласия: privacy/terms/обработка данных — да; рассылки/talent community — нет.
-   EEO/демография — «Decline to self-identify». Необязательная зарплата — пусто.
+   EEO/демография — по `profile/answers.md`. Необязательная зарплата — пусто.
 3. `snapshot` ещё раз: все `*` заполнены? Ошибки (`text`)? Что не встало — поправь отдельными командами
    (`select` с другим текстом варианта, `fill --type`).
 4. `screenshot data/generated/<id>/filled.png --full`. `npm run apply-mark -- <id> filled`.
@@ -135,7 +136,7 @@ Telegram / WhatsApp / Facebook / личка (`dm`): ничего не откры
 
 ### 6. Фиксация
 
-- «отправил» → `npm run apply-mark -- <id> applied [заметка]`
+- «отправил» → `npm run apply-mark -- <id> applied [--no-resume] [заметка]` (`--no-resume`, если форма без загрузки PDF-резюме)
 - «пропусти» → `npm run apply-mark -- <id> skip <причина>` (статус не меняется)
 - «закрыта» / «в архиве» → `npm run apply-mark -- <id> closed [причина]` (`possibly_closed: true`, `alive_checked_at`, в очередь больше не попадёт)
 - «не подходит» → `npm run apply-mark -- <id> not-fit <причина>` (в `notes`)

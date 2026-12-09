@@ -4,6 +4,12 @@ import YAML from 'yaml';
 import { resolveConfig } from './env.ts';
 import { STOP_FLAGS } from './schema.ts';
 
+export interface RedFlagPenalty {
+  match: string;
+  points: number;
+  label?: string;
+}
+
 export interface Weights {
   version: number;
   positive: Record<string, number>;
@@ -12,6 +18,7 @@ export interface Weights {
   /** лучший СЫРОЙ fit (без веса трека) < below → overall ≤ cap: роль нерелевантна ни одному треку */
   fit_cap?: { below: number; cap: number };
   seniority_cap?: { levels: string[]; cap: number };
+  penalties?: { red_flags?: RedFlagPenalty[] };
   scam_legitimacy_below: number;
 }
 
@@ -41,7 +48,13 @@ export function regionGroup(R: Regions, country: string | null | undefined, ruTe
   return 'other';
 }
 
-export function computeOverall(W: Weights, scores: Record<string, any>, stopFlags: string[], seniority?: string | null): { overall: number; flags: string[] } {
+export function computeOverall(
+  W: Weights,
+  scores: Record<string, any>,
+  stopFlags: string[],
+  seniority?: string | null,
+  redFlags?: string[] | null,
+): { overall: number; flags: string[] } {
   const flags = [...new Set(stopFlags ?? [])];
   if (typeof scores.legitimacy === 'number' && scores.legitimacy < W.scam_legitimacy_below && !flags.includes('scam')) flags.push('scam');
   if (flags.some((f) => (STOP_FLAGS as readonly string[]).includes(f))) return { overall: 0, flags };
@@ -61,5 +74,14 @@ export function computeOverall(W: Weights, scores: Record<string, any>, stopFlag
   let overall = wsum ? Math.round(sum / wsum) : 0;
   if (W.fit_cap && bestRawFit !== undefined && bestRawFit < W.fit_cap.below) overall = Math.min(overall, W.fit_cap.cap);
   if (seniority && W.seniority_cap?.levels.includes(seniority)) overall = Math.min(overall, W.seniority_cap.cap);
+  if (redFlags?.length && W.penalties?.red_flags?.length) {
+    let penalty = 0;
+    for (const rule of W.penalties.red_flags) {
+      if (!rule.points || !rule.match) continue;
+      const re = new RegExp(rule.match, 'iu');
+      if (redFlags.some((f) => re.test(f))) penalty += rule.points;
+    }
+    if (penalty > 0) overall = Math.max(0, overall - penalty);
+  }
   return { overall, flags };
 }

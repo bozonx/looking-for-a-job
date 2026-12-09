@@ -109,6 +109,7 @@ export const VacancySchema = z.object({
   applied_at: z.union([date, z.iso.datetime()]).nullable().optional(),
   apply_log: z.string().nullable().optional(),
   applied_via: z.enum(['agent', 'manual']).nullable().optional(), // manual — пользователь откликнулся сам и отметил в UI
+  resume_uploaded: z.boolean().nullable().optional(), // false — форма без загрузки PDF-резюме (только LinkedIn/профиль)
   // результат отклика (только при status: applied): ставит пользователь в UI; null — ждём ответа.
   // Сигнал «работает ли резюме»: npm run insights считает конверсию по трекам и версиям заготовок.
   outcome: z.enum(OUTCOMES).nullable().optional(),
