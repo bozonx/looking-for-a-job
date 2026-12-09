@@ -23,3 +23,13 @@
 | zonajobs | ? | |
 | yc | ? | Work at a Startup — аккаунт YC |
 | hn | — | отклик по контакту из комментария (обычно email) |
+| email | — | отклик письмом |
+| telegram | — | отклик в личку (`@handle` из вакансии) |
+| getmatch | ? | |
+| strider | ? | onstrider.com |
+| computrabajo | ? | ar.computrabajo.com |
+| bumeran | ? | bumeran.com.ar (одна платформа с zonajobs) |
+| jobicy | не нужен | агрегатор, ведёт на ATS / сайт компании |
+| vuejobs | не нужен | агрегатор, ведёт на ATS / сайт компании |
+| weworkremotely | не нужен | агрегатор, ведёт на ATS / сайт компании |
+| nodesk | не нужен | агрегатор, ведёт на ATS / сайт компании |
